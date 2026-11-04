@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <g stroke="#fff" stroke-width="1.6" opacity=".3">
+    <g transform="translate(40 40)">
+      <path d="M0-27C13-22 18-12 0 0-18-12-13-22 0-27Z"/>
+      <path d="M27 0C22 13 12 18 0 0 12-18 22-13 27 0Z"/>
+      <path d="M0 27C-13 22-18 12 0 0 18 12 13 22 0 27Z"/>
+      <path d="M-27 0C-22-13-12-18 0 0-12 18-22 13-27 0Z"/>
+      <circle r="5"/>
+    </g>
+    <g transform="translate(120 120)">
+      <path d="M0-27C13-22 18-12 0 0-18-12-13-22 0-27Z"/>
+      <path d="M27 0C22 13 12 18 0 0 12-18 22-13 27 0Z"/>
+      <path d="M0 27C-13 22-18 12 0 0 18 12 13 22 0 27Z"/>
+      <path d="M-27 0C-22-13-12-18 0 0-12 18-22 13-27 0Z"/>
+      <circle r="5"/>
+    </g>
+  </g>
+</svg>
+  
