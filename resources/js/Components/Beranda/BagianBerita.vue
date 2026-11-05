@@ -1,0 +1,129 @@
+<script setup>
+import { ChevronLeft, ChevronRight } from "@lucide/vue";
+import PageContainer from "@/Components/PageContainer.vue";
+import { beritaUtama } from "@/Components/Beranda/dataBerita.js";
+</script>
+
+<template>
+    <section
+        id="berita"
+        class="latar-gradasi-berita min-h-[590px] py-16 max-md:min-h-0 max-md:py-11"
+    >
+        <PageContainer>
+            <div
+                class="mb-6 flex items-end justify-between gap-5 max-md:mb-4 max-md:flex-col max-md:items-start"
+            >
+                <div>
+                    <h2
+                        class="mb-1 font-heading text-3xl font-extrabold tracking-tight text-white max-md:text-2xl"
+                    >
+                        Berita Terkini
+                    </h2>
+                    <p class="max-w-2xl text-base leading-relaxed text-white/85">
+                        Informasi resmi, doa bersama kepedulian sesama rekan purnatugas, serta
+                        agenda silaturahmi tahun berjalan.
+                    </p>
+                </div>
+                <a
+                    class="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-5 text-base font-bold text-brand-green-link transition hover:-translate-y-0.5"
+                    href="#berita"
+                    >Arsip Seluruh Warta &#8599;</a
+                >
+            </div>
+
+            <article
+                class="grid min-h-[420px] grid-cols-[58%_42%] overflow-hidden rounded-3xl border border-brand-gray-border-light bg-white shadow-xl max-md:grid-cols-1"
+            >
+                <div
+                    class="latar-gambar-berita relative grid min-h-[420px] place-items-center max-md:min-h-[260px]"
+                >
+                    <span
+                        class="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-2 text-sm font-extrabold text-brand-sage-ink"
+                        >{{ beritaUtama.kategoriGambar }}</span
+                    >
+                    <span
+                        class="absolute right-5 top-5 rounded-full bg-black/40 px-3 py-2 text-sm font-bold text-white"
+                        >{{ beritaUtama.tanggalGambar }}</span
+                    >
+                    <div
+                        class="flex h-[90px] w-[90px] flex-col items-center justify-center gap-2 rounded-full bg-white/10 text-4xl text-white/60"
+                    >
+                        &#9825;
+                        <small class="text-sm">Bersama dalam kepedulian</small>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-3 p-5">
+                    <div class="flex justify-between gap-3 text-sm text-brand-text-sage-muted">
+                        <b class="text-brand-coral">&#8857; {{ beritaUtama.kategori }}</b>
+                        <time :datetime="beritaUtama.tanggalIso">{{ beritaUtama.tanggal }}</time>
+                    </div>
+                    <h3 class="mt-2 font-heading text-xl font-bold leading-snug">
+                        {{ beritaUtama.judul }}
+                    </h3>
+                    <p class="text-base leading-relaxed text-brand-text-muted-gray">
+                        {{ beritaUtama.ringkasan }}
+                    </p>
+                    <div
+                        class="mt-3 rounded-xl bg-brand-page-muted p-3 text-base text-brand-green-muted"
+                    >
+                        &#8982; {{ beritaUtama.lokasi }}
+                    </div>
+                    <div
+                        class="mt-auto flex items-center gap-3 border-t border-brand-gray-surface pt-4"
+                    >
+                        <span
+                            class="grid h-9 w-9 place-items-center rounded-full border-2 border-brand-green-border-pale bg-brand-header-green text-sm text-white"
+                            >{{ beritaUtama.inisialPenulis }}</span
+                        >
+                        <span
+                            ><b class="block text-base">{{ beritaUtama.penulis }}</b
+                            ><small class="mt-1 block text-sm text-brand-text-sage-muted">{{
+                                beritaUtama.jabatanPenulis
+                            }}</small></span
+                        >
+                        <a
+                            class="ml-auto rounded-full bg-brand-page-muted px-3 py-2 text-sm text-brand-green-strong"
+                            href="#kontak"
+                            >Detail Warta &#8599;</a
+                        >
+                    </div>
+                </div>
+            </article>
+
+            <div class="mt-6 flex items-center justify-center gap-3">
+                <button
+                    class="grid h-9 w-9 place-items-center rounded-full border border-brand-green-border bg-white text-brand-green shadow-sm transition hover:bg-brand-green-pale"
+                    type="button"
+                    aria-label="Berita sebelumnya"
+                >
+                    <ChevronLeft class="h-5 w-5" />
+                </button>
+                <div class="flex items-center gap-1 rounded-full bg-brand-gray-mid px-2 py-1">
+                    <button
+                        class="h-2 w-6 rounded-full bg-orange-400/75"
+                        aria-label="Halaman berita 1"
+                    ></button>
+                    <button
+                        class="h-2 w-2 rounded-full bg-white"
+                        aria-label="Halaman berita 2"
+                    ></button>
+                    <button
+                        class="h-2 w-2 rounded-full bg-white"
+                        aria-label="Halaman berita 3"
+                    ></button>
+                </div>
+                <span
+                    class="rounded-full bg-brand-gray-mid px-3 py-1 text-sm tracking-widest text-white"
+                    >01 / 03</span
+                >
+                <button
+                    class="grid h-9 w-9 place-items-center rounded-full border border-brand-green-border bg-white text-brand-green shadow-sm transition hover:bg-brand-green-pale"
+                    type="button"
+                    aria-label="Berita berikutnya"
+                >
+                    <ChevronRight class="h-5 w-5" />
+                </button>
+            </div>
+        </PageContainer>
+    </section>
+</template>

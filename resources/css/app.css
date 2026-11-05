@@ -1,3 +1,123 @@
 @tailwind base;
+
+@layer base {
+    :root {
+        --brand-green: 23 101 67;
+        --brand-green-dark: 7 81 57;
+        --brand-orange: 232 137 27;
+        --brand-orange-dark: 201 114 18;
+        --brand-charcoal: 47 58 53;
+        --brand-charcoal-dark: 37 44 40;
+        --brand-page: 242 243 241;
+        --brand-ink: 27 40 32;
+        --brand-forest-950: 0 63 36;
+        --brand-forest-900: 6 71 46;
+        --brand-forest-800: 16 72 47;
+        --brand-forest-700: 23 75 51;
+        --brand-header-green: 23 99 67;
+        --brand-region-green: 23 100 67;
+        --brand-forest-pattern: 32 113 72;
+        --brand-green-link: 40 107 72;
+        --brand-green-strong: 50 115 79;
+        --brand-green-mid: 38 114 77;
+        --brand-green-bright: 39 118 77;
+        --brand-ink-night: 22 29 25;
+        --brand-green-ink: 25 43 33;
+        --brand-green-ink-alt: 28 48 36;
+        --brand-green-ink-soft: 32 50 40;
+        --brand-green-ink-moss: 35 56 43;
+        --brand-green-ink-charcoal: 36 51 42;
+        --brand-green-muted: 66 86 74;
+        --brand-sage-ink: 71 90 79;
+        --brand-sage-deep: 76 121 95;
+        --brand-text-muted-forest: 89 100 93;
+        --brand-text-muted-green: 102 117 107;
+        --brand-text-muted-gray: 105 116 109;
+        --brand-sage-mid: 106 128 117;
+        --brand-sage-gray: 116 128 120;
+        --brand-sage-gray-alt: 119 128 121;
+        --brand-text-sage-muted: 121 131 124;
+        --brand-sage-text: 142 175 158;
+        --brand-sage-light: 157 180 166;
+        --brand-gray-mid: 174 183 177;
+        --brand-sage-mid-light: 174 189 177;
+        --brand-sage-border: 190 201 192;
+        --brand-gray-border: 199 208 201;
+        --brand-gold: 207 139 47;
+        --brand-sage-text-light: 211 225 216;
+        --brand-green-border: 216 225 218;
+        --brand-green-border-light: 217 225 220;
+        --brand-sage-border-light: 217 226 218;
+        --brand-green-border-pale: 220 235 224;
+        --brand-gray-border-light: 228 232 228;
+        --brand-gray-border-soft: 231 234 231;
+        --brand-gray-border-pale: 232 235 232;
+        --brand-green-surface: 232 243 233;
+        --brand-green-surface-alt: 234 242 237;
+        --brand-green-pale: 234 246 236;
+        --brand-gray-surface: 237 240 237;
+        --brand-green-surface-light: 237 243 239;
+        --brand-gray-surface-soft: 238 240 238;
+        --brand-orange-border: 241 221 199;
+        --brand-orange-pale: 248 238 226;
+        --brand-orange-faint: 255 242 227;
+        --brand-orange-light: 255 224 195;
+        --brand-orange-strong: 248 149 46;
+        --brand-orange-deep: 183 95 8;
+        --brand-orange-brown: 135 67 10;
+        --brand-orange-darkish: 229 134 34;
+        --brand-orange-soft: 229 141 44;
+        --brand-orange-mid: 231 139 37;
+        --brand-orange-bright: 237 139 32;
+        --brand-coral: 217 75 64;
+        --brand-page-muted: 241 245 241;
+        --brand-sage-background: 241 243 241;
+        --brand-footer: 25 58 44;
+        --brand-gold-border: 217 145 50;
+        --brand-cream: 248 244 231;
+        --brand-logo-green: 49 115 76;
+        --brand-nav-green: 20 35 27;
+        --brand-teal: 32 201 154;
+    }
+}
+
+@layer components {
+    .latar-gradasi-berita {
+        background-image: linear-gradient(
+            to bottom,
+            rgb(var(--brand-green)) 0%,
+            rgb(var(--brand-green)) 45%,
+            rgb(var(--brand-page)) 45%,
+            rgb(var(--brand-page)) 100%
+        );
+    }
+
+    .latar-gambar-berita {
+        background-image: linear-gradient(
+            150deg,
+            rgb(var(--brand-sage-light)),
+            rgb(var(--brand-sage-mid)) 48%,
+            rgb(var(--brand-ink-night))
+        );
+    }
+
+    .pola-organisasi {
+        background-color: rgb(var(--brand-forest-pattern));
+        background-image:
+            repeating-linear-gradient(
+                45deg,
+                transparent 0 18px,
+                rgb(255 255 255 / 18%) 19px 20px,
+                transparent 21px 36px
+            ),
+            repeating-linear-gradient(
+                -45deg,
+                transparent 0 18px,
+                rgb(255 255 255 / 18%) 19px 20px,
+                transparent 21px 36px
+            );
+    }
+}
+
 @tailwind components;
 @tailwind utilities;
