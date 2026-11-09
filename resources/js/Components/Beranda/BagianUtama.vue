@@ -56,10 +56,11 @@ const current = computed(() => slides[slide.value]);
             </p>
             <div class="flex justify-end gap-3 max-md:flex-col max-md:items-center max-md:gap-2">
                 <a
-                    class="bg-brand-orange hover:bg-brand-orange-dark inline-flex min-h-11 items-center justify-center rounded-full px-5 text-base font-bold text-white transition hover:-translate-y-0.5"
+                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#FBF6EA] px-5 text-base font-bold text-[#14432D] transition hover:-translate-y-0.5 hover:bg-white"
                     href="#berita"
                 >
-                    Lihat Kegiatan Selengkapnya &#8599;
+                    Lihat Kegiatan Selengkapnya
+                    <span class="text-brand-orange" aria-hidden="true">&#8599;</span>
                 </a>
             </div>
         </div>
