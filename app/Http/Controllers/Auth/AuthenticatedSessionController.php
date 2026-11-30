@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Auth;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,7 +17,11 @@ class AuthenticatedSessionController
     public function create(): Response|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->intended(route('home'));
+            if (Auth::user()?->hasRole(User::ROLE_KOORDINATOR_WILAYAH)) {
+                return to_route('admin.anggota.index');
+            }
+
+            return redirect()->intended(route('admin.dashboard'));
         }
 
         return Inertia::render('Auth/Login');
@@ -42,6 +49,20 @@ class AuthenticatedSessionController
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('home'));
+        if (Auth::user()?->hasRole(User::ROLE_KOORDINATOR_WILAYAH)) {
+            return to_route('admin.anggota.index');
+        }
+
+        return redirect()->intended(route('admin.dashboard'));
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
     }
 }

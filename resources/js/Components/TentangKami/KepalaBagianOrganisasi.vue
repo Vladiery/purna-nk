@@ -1,5 +1,9 @@
+<script setup>
+import { CalendarDays } from "@lucide/vue";
+</script>
+
 <template>
-    <header class="mx-auto mb-10 max-w-3xl text-center">
+    <header class="mx-auto mb-10 max-w-3xl text-center" data-aos="fade-up" data-aos-duration="700">
         <span
             class="inline-flex rounded-full bg-brand-orange-light px-4 py-2 text-xs font-bold uppercase tracking-wide text-brand-orange-brown"
         >

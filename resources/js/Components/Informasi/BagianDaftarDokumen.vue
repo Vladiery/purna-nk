@@ -12,7 +12,7 @@ const props = defineProps({
 
 const pencarian = ref("");
 const kategoriAktif = ref("Semua");
-const kategoriDokumen = ["Semua", "Dasar hukum", "Formulir", "Laporan", "Panduan"];
+const kategoriDokumen = computed(() => ["Semua", ...new Set(props.dokumen.map((dokumen) => dokumen.kategori))]);
 
 const dokumenTersaring = computed(() => {
     const kataKunci = pencarian.value.trim().toLocaleLowerCase("id-ID");
@@ -60,9 +60,11 @@ function formatUkuran(ukuran) {
         <PageContainer>
             <section
                 class="relative z-10 mt-8 rounded-3xl border border-[#e7eee9] bg-white p-7 shadow-sm max-md:p-4"
+                id="daftar-dokumen"
                 aria-label="Daftar dokumen"
             >
                 <label
+                    id="cari-dokumen"
                     class="flex min-h-[54px] items-center gap-3 rounded-full bg-[#f5a000] px-5 text-[#30220d] shadow-sm"
                 >
                     <Search class="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -75,7 +77,7 @@ function formatUkuran(ukuran) {
                     />
                 </label>
 
-                <div class="my-4 flex flex-wrap gap-2" aria-label="Filter kategori dokumen">
+                <div id="kategori-dokumen" class="my-4 flex flex-wrap gap-2" aria-label="Filter kategori dokumen">
                     <button
                         v-for="kategori in kategoriDokumen"
                         :key="kategori"

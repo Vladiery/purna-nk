@@ -1,14 +1,18 @@
 <script setup>
 import { ChevronDown, UsersRound } from "@lucide/vue";
-import { advisoryBoards } from "./dataOrganisasi.js";
+defineProps({
+    boards: { type: Array, default: () => [] },
+});
 </script>
 
 <template>
     <div class="mt-8 grid items-start gap-6 md:grid-cols-2">
         <details
-            v-for="board in advisoryBoards"
+            v-for="board in boards"
             :key="board.title"
-            class="group overflow-hidden rounded-[28px] border border-brand-sage-border-light bg-white shadow-sm"
+            data-aos="fade-up"
+            :data-aos-delay="100 + boards.indexOf(board) * 110"
+            class="group overflow-hidden rounded-[28px] border border-brand-sage-border-light bg-white shadow-sm transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-lg"
         >
             <summary
                 class="pola-organisasi flex min-h-[148px] cursor-pointer list-none items-center gap-6 px-9 py-6 text-white max-md:min-h-[112px] max-md:gap-4 max-md:px-5"

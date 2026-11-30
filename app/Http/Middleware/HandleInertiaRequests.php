@@ -1,7 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
+use App\Models\SiteSetting;
+use App\Models\User;
+use App\Services\LayananBerkas;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -31,6 +36,40 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'auth' => [
+                'user' => fn (): ?array => $request->user() ? [
+                    'id' => $request->user()->id,
+                    'name' => $request->user()->name,
+                    'email' => $request->user()->email,
+                    'role' => $request->user()->primaryRoleName(),
+                    'labelPeran' => User::ROLES[$request->user()->primaryRoleName()] ?? 'Pengelola',
+                    'roles' => $request->user()->getRoleNames()->all(),
+                    'permissions' => $request->user()->getAllPermissions()->pluck('name')->all(),
+                ] : null,
+            ],
+            'flash' => fn (): array => [
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+                'penggunaBaru' => $request->session()->get('penggunaBaru'),
+            ],
+            'siteSettings' => function (): array {
+                try {
+                    $pengaturan = SiteSetting::query()->first();
+                    $data = array_merge(
+                        SiteSetting::DEFAULTS,
+                        array_filter($pengaturan?->only(array_keys(SiteSetting::DEFAULTS)) ?? [], fn (mixed $nilai): bool => $nilai !== null),
+                    );
+                    $gambarHero = $data['hero_image'];
+
+                    if ($gambarHero && ! str_starts_with($gambarHero, '/')) {
+                        $data['hero_image'] = LayananBerkas::url($gambarHero);
+                    }
+
+                    return $data;
+                } catch (\Throwable) {
+                    return SiteSetting::DEFAULTS;
+                }
+            },
         ];
     }
 }

@@ -12,8 +12,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            RolePermissionSeeder::class,
             BeritaSeeder::class,
             DokumenSeeder::class,
+            PengurusSeeder::class,
+            SiteSettingSeeder::class,
         ]);
     }
 }

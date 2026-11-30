@@ -82,15 +82,31 @@
 }
 
 @layer components {
-    .latar-gradasi-berita {
-        background-image: linear-gradient(
-            to bottom,
-            rgb(var(--brand-green)) 0%,
-            rgb(var(--brand-green)) 45%,
-            rgb(var(--brand-page)) 45%,
-            rgb(var(--brand-page)) 100%
-        );
+    .admin-interface {
+        font-size: 15px;
     }
+
+    .admin-page-title {
+        @apply font-heading text-3xl font-bold leading-tight tracking-tight;
+    }
+
+    .admin-section-title {
+        @apply font-heading text-xl font-bold leading-snug;
+    }
+
+    .latar-panel-admin {
+        position: relative;
+        isolation: isolate;
+        overflow-x: clip;
+        background-color: #f3f6f3;
+        background-image:
+            linear-gradient(115deg, transparent 0 69%, rgb(104 166 132 / 8%) 69% 84%, transparent 84%),
+            linear-gradient(115deg, transparent 0 88%, rgb(237 148 30 / 11%) 88% 92%, transparent 92%);
+    }
+
+
+
+
 
     .latar-gambar-berita {
         background-image: linear-gradient(
@@ -121,3 +137,83 @@
 
 @tailwind components;
 @tailwind utilities;
+
+/* ═══════════════════════════════════════════════════
+   BERANDA ANIMATIONS & TRANSITIONS
+   ═══════════════════════════════════════════════════ */
+
+@keyframes slow-zoom {
+    0% {
+        transform: scale(1);
+    }
+    100% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes float-gentle {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes pulse-subtle {
+    0%, 100% {
+        opacity: 0.12;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.22;
+        transform: scale(1.04);
+    }
+}
+
+.animate-slow-zoom {
+    animation: slow-zoom 18s ease-in-out infinite alternate;
+}
+
+.animate-float-gentle {
+    animation: float-gentle 6s ease-in-out infinite;
+}
+
+.animate-pulse-subtle {
+    animation: pulse-subtle 7s ease-in-out infinite;
+}
+
+@keyframes rotate-slow {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.animate-rotate-slow {
+    animation: rotate-slow 45s linear infinite;
+}
+
+.news-card-enter-active,
+.news-card-leave-active {
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.news-card-enter-from {
+    opacity: 0;
+    transform: translateY(12px);
+}
+.news-card-leave-to {
+    opacity: 0;
+    transform: translateY(-8px);
+}
+
+/* Respect user's motion preference */
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -42,4 +42,30 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /**
+     * Indicate that the user manages the whole panel.
+     */
+    public function admin(): static
+    {
+        return $this->withRole(User::ROLE_ADMIN);
+    }
+
+    /**
+     * Indicate that the user manages news, galleries, and documents.
+     */
+    public function pengelola(): static
+    {
+        return $this->withRole(User::ROLE_PENGELOLA);
+    }
+
+    /**
+     * Assign the Spatie role that the authorization middleware actually checks.
+     */
+    private function withRole(string $role): static
+    {
+        return $this->afterCreating(function (User $user) use ($role): void {
+            $user->assignRole($role);
+        });
+    }
 }

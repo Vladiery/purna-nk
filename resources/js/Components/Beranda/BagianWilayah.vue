@@ -1,194 +1,176 @@
 <script setup>
-import { BadgeCheck, MapPin, Network, Users } from "@lucide/vue";
+import { computed, onMounted, ref, watch } from "vue";
+import { Link } from "@inertiajs/vue3";
+import { ArrowRight } from "@lucide/vue";
 import PageContainer from "@/Components/PageContainer.vue";
 
-const stats = [
-    {
-        value: "0",
-        label: "ANGGOTA TERDAFTAR",
-        description: "Purnakarya terdata resmi dalam paguyuban nasional.",
-        icon: Users,
-        accent: "green",
+const props = defineProps({
+    sebaranAnggota: {
+        type: Object,
+        default: () => ({ total: 0, wilayahAktif: 0, jumlahPerWilayah: {} }),
     },
-    {
-        value: "0",
-        label: "REGIONAL AKTIF",
-        description: "Kepengurusan aktif lintas pulau dan provinsi.",
-        icon: Network,
-        accent: "orange",
-    },
-    {
-        value: "0%",
-        label: "TINGKAT PARTISIPASI",
-        description: "Kehadiran dalam agenda temu tahunan dan silaturahmi.",
-        icon: BadgeCheck,
-        accent: "green",
-    },
-    {
-        value: "0",
-        label: "TITIK SILATURAHMI",
-        description: "Cabang posko komunikasi dan layanan sosial sesama anggota.",
-        icon: MapPin,
-        accent: "orange",
-    },
+});
+
+const sectionRef = ref(null);
+const wilayahTampak = ref(false);
+const totalDitampilkan = ref(0);
+
+const daftarWilayah = [
+    { nama: "Wilayah I: Sumatera Bag. Utara", angka: "I" },
+    { nama: "Wilayah II: Sumatera Bag. Selatan", angka: "II" },
+    { nama: "Wilayah III: DKI - Banten - Jabar", angka: "III" },
+    { nama: "Wilayah IV: Jateng - DIY - Kalimantan", angka: "IV" },
+    { nama: "Wilayah V: Jawa Timur", angka: "V" },
+    { nama: "Wilayah VI: Bali - Nusra", angka: "VI" },
+    { nama: "Wilayah VII: Sulawesi - Maluku - Papua", angka: "VII" },
 ];
 
-const regions = [
-    {
-        name: "Korwil I: DKI Jakarta & Banten",
-        total: "0 Anggota (0%)",
-        percent: "0%",
-        tone: "green",
-    },
-    { name: "Korwil II: Jawa Barat", total: "0 Anggota (0%)", percent: "0%", tone: "green" },
-    {
-        name: "Korwil III: Jawa Tengah & DIY",
-        total: "0 Anggota (0%)",
-        percent: "0%",
-        tone: "orange",
-    },
-    {
-        name: "Korwil IV: Jawa Timur & Bali-Nusa",
-        total: "0 Anggota (0%)",
-        percent: "0%",
-        tone: "orange",
-    },
-    {
-        name: "Korwil V: Sumatra Bagian Utara & Selatan",
-        total: "0 Anggota (0%)",
-        percent: "0%",
-        tone: "green",
-    },
-    {
-        name: "Korwil VI: Kalimantan & Sulawesi",
-        total: "0 Anggota (0%)",
-        percent: "0%",
-        tone: "green",
-    },
-    {
-        name: "Korwil VII: Maluku & Papua",
-        total: "0 Anggota (0%)",
-        percent: "0%",
-        tone: "orange",
-    },
-];
+const wilayahAnggota = computed(() => {
+    const wilayahDenganJumlah = daftarWilayah.map((wilayah) => ({
+        ...wilayah,
+        jumlah: Number(props.sebaranAnggota.jumlahPerWilayah?.[wilayah.nama] ?? 0),
+    }));
+    const jumlahTerbanyak = Math.max(0, ...wilayahDenganJumlah.map(({ jumlah }) => jumlah));
+
+    return wilayahDenganJumlah.map((wilayah, indeksWilayah) => ({
+        ...wilayah,
+        terbanyak: wilayah.jumlah === jumlahTerbanyak && jumlahTerbanyak > 0,
+        warna: indeksWilayah % 2 === 0 ? "hijau-muda" : "hijau-tua",
+    }));
+});
+
+function jalankanAnimasiCounter(totalAnggota) {
+    if (totalAnggota <= 0) {
+        totalDitampilkan.value = 0;
+        return;
+    }
+
+    const durasiMs = 1400;
+    const waktuMulai = performance.now();
+
+    function perbaruiFrame(waktuSekarang) {
+        const progres = Math.min((waktuSekarang - waktuMulai) / durasiMs, 1);
+        const faktorPerlambatan = 1 - Math.pow(1 - progres, 4);
+        totalDitampilkan.value = Math.floor(faktorPerlambatan * totalAnggota);
+
+        if (progres < 1) {
+            requestAnimationFrame(perbaruiFrame);
+        } else {
+            totalDitampilkan.value = totalAnggota;
+        }
+    }
+
+    requestAnimationFrame(perbaruiFrame);
+}
+
+onMounted(() => {
+    const totalAnggota = Number(props.sebaranAnggota.total || 0);
+
+    if (!window.IntersectionObserver || !sectionRef.value) {
+        totalDitampilkan.value = totalAnggota;
+        wilayahTampak.value = true;
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            if (entries[0]?.isIntersecting) {
+                wilayahTampak.value = true;
+                jalankanAnimasiCounter(totalAnggota);
+                observer.disconnect();
+            }
+        },
+        { threshold: 0.2 }
+    );
+
+    observer.observe(sectionRef.value);
+});
+
+watch(
+    () => props.sebaranAnggota.total,
+    (totalAnggotaBaru) => {
+        if (wilayahTampak.value) {
+            jalankanAnimasiCounter(Number(totalAnggotaBaru || 0));
+        }
+    }
+);
 </script>
 
 <template>
     <section
         id="tentang"
-        class="bg-brand-page pb-10"
+        ref="sectionRef"
+        class="relative isolate overflow-hidden border-b-[6px] border-[#0c5138] bg-[#e6f2e9] py-[38px] max-md:py-8"
+        data-aos="fade-up"
+        data-aos-duration="700"
     >
-        <PageContainer>
-            <div class="text-center">
-                <span
-                    class="inline-block rounded-full border border-brand-orange-border bg-brand-orange-pale px-3 py-2 text-sm font-extrabold tracking-wide text-brand-orange-mid"
-                    >&#10022; DISTRIBUSI &amp; JANGKAUAN WILAYAH</span
-                >
-                <h2
-                    class="mx-auto mt-4 max-w-3xl font-heading text-[clamp(27px,3vw,38px)] font-extrabold leading-tight tracking-tight"
-                >
-                    Sebaran Anggota Purna Nindya di Seluruh Indonesia
-                </h2>
-            </div>
+        <div
+            class="animate-float-gentle pointer-events-none absolute -top-[155px] right-[10%] z-0 h-[310px] w-[310px] rounded-full border-2 border-[#e8cf91]/60"
+            aria-hidden="true"
+        />
+        <div
+            class="animate-pulse-subtle pointer-events-none absolute -top-[180px] right-[7%] z-0 h-[360px] w-[360px] rounded-full border-2 border-[#c5ddce]/75"
+            aria-hidden="true"
+        />
 
+        <PageContainer wide class="relative z-10">
             <div
-                class="my-11 grid grid-cols-2 gap-px overflow-hidden border border-brand-gray-border-soft bg-white max-md:my-8 md:grid-cols-4 md:gap-0"
+                class="mx-auto grid max-w-[1136px] items-center gap-8 lg:grid-cols-[280px_minmax(0,1fr)_194px] lg:gap-6 max-md:gap-6"
             >
-                <article
-                    v-for="(stat, index) in stats"
-                    :key="stat.label"
-                    class="relative flex min-h-[124px] items-start gap-3 bg-white p-3 text-brand-green-ink-charcoal max-md:min-h-[110px] max-md:gap-2 max-md:px-2 md:bg-transparent"
-                >
-                    <component
-                        :is="stat.icon"
-                        class="h-11 w-11 shrink-0 rounded-xl bg-brand-green-surface-alt p-2 text-brand-green-bright max-md:h-[34px] max-md:w-[34px]"
-                        :class="
-                            stat.accent === 'orange'
-                                ? 'bg-brand-orange-faint text-brand-orange-soft'
-                                : ''
-                        "
-                    />
-                    <div>
-                        <strong class="block text-2xl leading-tight max-md:text-lg">{{
-                            stat.value
-                        }}</strong
-                        ><b class="block text-sm text-brand-sage-deep">{{ stat.label }}</b>
-                        <p class="mt-1 text-sm leading-snug text-brand-sage-gray-alt">
-                            {{ stat.description }}
-                        </p>
+                <div>
+                    <p class="mb-1 text-[13px] font-extrabold tracking-[.14em] text-[#b85c0d]">
+                        ANGGOTA KAMI
+                    </p>
+                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <strong class="font-heading text-[38px] leading-none text-[#123d2b] transition-all">
+                            {{ totalDitampilkan.toLocaleString("id-ID") }}
+                        </strong>
+                        <span class="text-[19px] text-[#526d5e]">anggota di 7 wilayah</span>
                     </div>
-                    <span
-                        v-if="index < stats.length - 1"
-                        aria-hidden="true"
-                        class="absolute right-[8%] top-0 hidden h-[125%] w-px origin-top -rotate-[27deg] bg-brand-green-border-light md:block"
-                    />
-                </article>
-            </div>
+                </div>
 
-            <div
-                class="rounded-2xl border border-brand-gray-border-pale bg-white p-6 text-brand-green-ink-charcoal shadow-md max-md:px-4"
-            >
-                <h3
-                    class="mb-6 border-b border-brand-gray-surface-soft pb-4 font-heading text-lg font-bold"
+                <ol
+                    class="flex min-w-0 items-start gap-1.5 max-lg:flex-wrap"
+                    aria-label="Jumlah anggota per wilayah"
                 >
-                    Rincian Sebaran Berdasarkan Koordinator Wilayah (Korwil)
-                </h3>
-                <div class="grid grid-cols-2 gap-x-8 gap-y-5 max-md:grid-cols-1">
-                    <div
-                        v-for="region in regions"
-                        :key="region.name"
-                        class="last:col-span-full"
+                    <li
+                        v-for="(wilayah, indeksWilayah) in wilayahAnggota"
+                        :key="wilayah.nama"
+                        class="min-w-[50px] text-center transition-all duration-700 ease-out"
+                        :style="{
+                            flexGrow: wilayahTampak ? Math.max(wilayah.jumlah, 1) : 0.2,
+                            flexBasis: '0%',
+                            transitionDelay: `${indeksWilayah * 80}ms`
+                        }"
                     >
                         <div
-                            class="mb-2 flex items-center justify-between gap-2 max-md:flex-col max-md:items-start"
+                            class="group relative flex h-11 items-center justify-center rounded-xl text-base font-extrabold text-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md cursor-default select-none"
+                            :class="[
+                                wilayah.terbanyak
+                                    ? 'bg-[#ed9424] text-[#271b0c] ring-2 ring-orange-400/50 shadow-sm'
+                                    : wilayah.warna === 'hijau-muda'
+                                    ? 'bg-[#2b9f69] hover:bg-[#238859]'
+                                    : 'bg-[#176543] hover:bg-[#218357]',
+                                !wilayahTampak ? 'scale-95 opacity-50' : 'scale-100 opacity-100'
+                            ]"
+                            :aria-label="`${wilayah.jumlah} anggota`"
+                            :title="wilayah.nama"
                         >
-                            <b class="flex items-center gap-2 text-base"
-                                ><i
-                                    class="h-2 w-2 rounded-full"
-                                    :class="
-                                        region.tone === 'orange'
-                                            ? 'bg-brand-orange-bright'
-                                            : 'bg-brand-region-green'
-                                    "
-                                />{{ region.name }}</b
-                            >
-                            <strong
-                                class="whitespace-nowrap text-sm"
-                                :class="
-                                    region.tone === 'orange'
-                                        ? 'text-brand-orange-darkish'
-                                        : 'text-brand-green-mid'
-                                "
-                                >{{ region.total }}</strong
-                            >
+                            {{ wilayah.jumlah.toLocaleString("id-ID") }}
                         </div>
-                        <div class="h-2 overflow-hidden rounded-full bg-brand-green-surface-light">
-                            <span
-                                class="block h-full rounded-full"
-                                :class="
-                                    region.tone === 'orange'
-                                        ? 'bg-brand-orange-bright'
-                                        : 'bg-brand-region-green'
-                                "
-                                :style="{ width: region.percent }"
-                            />
-                        </div>
-                    </div>
-                </div>
-                <div
-                    class="mt-6 flex items-center justify-between gap-5 border-t border-brand-gray-surface-soft pt-4 max-md:flex-col max-md:items-start"
+                        <span class="mt-1.5 block text-sm font-semibold text-[#526d5e] transition-colors">
+                            {{ wilayah.angka }}
+                        </span>
+                    </li>
+                </ol>
+
+                <Link
+                    :href="`${route('about')}#keanggotaan`"
+                    class="group inline-flex min-h-[54px] items-center justify-center gap-3 rounded-[14px] bg-[#ed9424] px-6 text-base font-extrabold text-[#2b1c08] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f5a942] hover:shadow-md active:translate-y-0 max-lg:justify-self-start max-md:w-full"
                 >
-                    <p class="text-base text-brand-sage-gray">
-                        <b class="text-brand-orange-mid">&#9432;</b> Perubahan domisili atau
-                        koordinasi perwakilan daerah dapat dilaporkan melalui sekretariat Korwil.
-                    </p>
-                    <a
-                        class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-brand-orange px-5 text-base font-bold text-white transition hover:-translate-y-0.5 hover:bg-brand-orange-dark max-md:w-full max-md:whitespace-normal"
-                        href="#kontak"
-                        >Lihat Direktori Korwil &amp; Kontak Pengurus Wilayah &#8599;</a
-                    >
-                </div>
+                    <span>Lihat sebaran</span>
+                    <ArrowRight class="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
             </div>
         </PageContainer>
     </section>

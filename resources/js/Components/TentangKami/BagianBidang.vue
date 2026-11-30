@@ -1,10 +1,12 @@
 <script setup>
 import { ChevronDown } from "@lucide/vue";
-import { departments } from "./dataOrganisasi.js";
+defineProps({
+    departments: { type: Array, default: () => [] },
+});
 </script>
 
 <template>
-    <div class="mt-16 flex items-center gap-5 text-center">
+    <div class="mt-16 flex items-center gap-5 text-center" data-aos="fade-up">
         <span class="h-px flex-1 bg-brand-sage-mid-light" />
         <h3 class="rounded-full bg-brand-forest-800 px-7 py-2 text-lg font-bold text-white">
             Bidang
@@ -15,7 +17,9 @@ import { departments } from "./dataOrganisasi.js";
         <details
             v-for="department in departments"
             :key="department.title"
-            class="group overflow-hidden rounded-[28px] border border-brand-sage-border-light bg-white shadow-sm"
+            data-aos="fade-up"
+            :data-aos-delay="100 + departments.indexOf(department) * 90"
+            class="group overflow-hidden rounded-[28px] border border-brand-sage-border-light bg-white shadow-sm transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-lg"
         >
             <summary
                 class="pola-organisasi flex cursor-pointer list-none items-center justify-between gap-4 px-8 py-6 text-white max-md:px-5"

@@ -1,0 +1,282 @@
+<script setup>
+import { Head, Link, useForm } from "@inertiajs/vue3";
+import {
+    CheckCircle2,
+    MapPin,
+    Plus,
+    Save,
+    Search,
+    Shield,
+    ShieldCheck,
+    UserCheck,
+    Users,
+} from "@lucide/vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import AdminLayout from "@/Layouts/AdminLayout.vue";
+
+const props = defineProps({
+    daftarPengguna: { type: Array, default: () => [] },
+    roles: { type: Object, default: () => ({}) },
+    heroSettings: { type: Object, required: true },
+});
+
+const pencarian = ref("");
+const formHero = useForm({
+    hero_label: props.heroSettings.hero_label,
+    hero_title: props.heroSettings.hero_title,
+    hero_text: props.heroSettings.hero_text,
+    hero_button: props.heroSettings.hero_button,
+    hero_href: props.heroSettings.hero_href,
+    hero_image: null,
+});
+const pratinjauHero = ref(props.heroSettings.hero_image);
+
+watch(() => formHero.hero_image, (gambar) => {
+    if (pratinjauHero.value?.startsWith("blob:")) {
+        URL.revokeObjectURL(pratinjauHero.value);
+    }
+
+    pratinjauHero.value = gambar instanceof File
+        ? URL.createObjectURL(gambar)
+        : props.heroSettings.hero_image;
+});
+
+onBeforeUnmount(() => {
+    if (pratinjauHero.value?.startsWith("blob:")) {
+        URL.revokeObjectURL(pratinjauHero.value);
+    }
+});
+
+function pilihGambarHero(event) {
+    formHero.hero_image = event.target.files?.[0] || null;
+}
+
+function simpanHero() {
+    formHero.transform((data) => ({ ...data, _method: "put" }))
+        .post(route("admin.pengaturan.hero-beranda.update"), { forceFormData: true });
+}
+
+const roleMeta = {
+    admin: { label: "Admin", badgeClass: "bg-[#eaf4ee] text-[#1e7c49]", icon: ShieldCheck },
+    pengelola: { label: "Pengelola", badgeClass: "bg-[#eef2f9] text-[#2c5da8]", icon: UserCheck },
+    koordinator_wilayah: { label: "Koordinator Wilayah", badgeClass: "bg-[#eaf4ee] text-[#1e7c49]", icon: MapPin },
+};
+
+const penggunaTersaring = computed(() => {
+    const q = pencarian.value.trim().toLowerCase();
+    if (!q) return props.daftarPengguna;
+    return props.daftarPengguna.filter(
+        (u) =>
+            u.name?.toLowerCase().includes(q) ||
+            u.email?.toLowerCase().includes(q) ||
+            u.wilayah?.toLowerCase().includes(q) ||
+            u.role?.toLowerCase().includes(q)
+    );
+});
+
+const totalPengguna = computed(() => props.daftarPengguna.length);
+const totalAdmin = computed(() => props.daftarPengguna.filter((u) => u.role === "admin").length);
+const totalPengelola = computed(() => props.daftarPengguna.filter((u) => u.role === "pengelola").length);
+
+function formatTanggal(str) {
+    if (!str) return "—";
+    const d = new Date(str);
+    return d.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    });
+}
+</script>
+
+<template>
+    <Head title="Pengaturan & Pengguna Panel - Ruang Pengelola" />
+    <AdminLayout active-menu="pengaturan">
+        <div class="mx-auto max-w-6xl">
+            <!-- Breadcrumb -->
+            <div class="mb-3 text-sm text-[#7b8d82]">
+                <span>Ruang pengelola</span>
+                <span class="px-2">›</span>
+                <b class="font-semibold text-[#143d2b]">Pengaturan</b>
+            </div>
+
+            <!-- Page Title & Header -->
+            <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="admin-page-title text-[#143d2b]">Pengaturan & Pengguna Panel</h1>
+                    <p class="mt-1 text-sm text-[#6b7d72]">
+                        Kelola konten hero beranda dan akun yang memiliki akses ke ruang pengelola.
+                    </p>
+                </div>
+                <Link
+                    :href="route('admin.pengguna.create')"
+                    class="inline-flex h-12 items-center gap-2 rounded-xl bg-[#e99428] px-5 font-bold text-[#2a1b06] shadow-sm transition hover:bg-[#db8416]"
+                >
+                    <Plus class="h-5 w-5" /> Tambah pengguna
+                </Link>
+            </header>
+
+            <form class="mb-6 grid gap-5 rounded-2xl border border-[#dfe8e2] bg-white p-5 shadow-sm lg:grid-cols-[minmax(0,1fr)_280px]" @submit.prevent="simpanHero">
+                <div class="space-y-4">
+                    <div>
+                        <h2 class="font-heading text-xl font-bold text-[#143d2b]">Hero beranda</h2>
+                        <p class="mt-1 text-sm text-[#6b7d72]">Atur satu judul utama yang tampil di bagian teratas situs.</p>
+                    </div>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <label class="block">
+                            <span class="mb-1.5 block text-sm font-semibold text-[#456453]">Label kecil</span>
+                            <input v-model="formHero.hero_label" maxlength="80" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
+                            <small v-if="formHero.errors.hero_label" class="mt-1 block text-red-700">{{ formHero.errors.hero_label }}</small>
+                        </label>
+                        <label class="block">
+                            <span class="mb-1.5 block text-sm font-semibold text-[#456453]">Teks tombol</span>
+                            <input v-model="formHero.hero_button" maxlength="100" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
+                            <small v-if="formHero.errors.hero_button" class="mt-1 block text-red-700">{{ formHero.errors.hero_button }}</small>
+                        </label>
+                    </div>
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#456453]">Judul</span>
+                        <input v-model="formHero.hero_title" maxlength="180" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
+                        <small v-if="formHero.errors.hero_title" class="mt-1 block text-red-700">{{ formHero.errors.hero_title }}</small>
+                    </label>
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#456453]">Deskripsi</span>
+                        <textarea v-model="formHero.hero_text" maxlength="2000" rows="3" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
+                        <small v-if="formHero.errors.hero_text" class="mt-1 block text-red-700">{{ formHero.errors.hero_text }}</small>
+                    </label>
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#456453]">Tautan tombol</span>
+                        <input v-model="formHero.hero_href" type="text" maxlength="2048" placeholder="/tentang-kami atau https://..." class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
+                        <small v-if="formHero.errors.hero_href" class="mt-1 block text-red-700">{{ formHero.errors.hero_href }}</small>
+                    </label>
+                </div>
+
+                <aside class="flex flex-col gap-3">
+                    <div class="aspect-[4/3] overflow-hidden rounded-xl bg-[#eff6f1]">
+                        <img v-if="pratinjauHero" :src="pratinjauHero" alt="Pratinjau gambar hero" class="h-full w-full object-cover" />
+                        <div v-else class="grid h-full place-items-center text-sm text-[#7b8d82]">Belum ada gambar</div>
+                    </div>
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#456453]">Gambar latar (opsional)</span>
+                        <input type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-[#456453] file:mr-3 file:rounded-lg file:border-0 file:bg-[#eaf4ee] file:px-3 file:py-2 file:font-semibold file:text-[#176543]" @change="pilihGambarHero" />
+                        <small class="mt-1 block text-xs text-[#7b8d82]">JPG, PNG, atau WebP, maksimal 5 MB.</small>
+                        <small v-if="formHero.errors.hero_image" class="mt-1 block text-red-700">{{ formHero.errors.hero_image }}</small>
+                    </label>
+                    <button type="submit" class="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#e99428] px-4 font-bold text-[#2a1b06] transition hover:bg-[#db8416] disabled:opacity-60" :disabled="formHero.processing">
+                        <Save class="h-4 w-4" />{{ formHero.processing ? 'Menyimpan...' : 'Simpan hero' }}
+                    </button>
+                </aside>
+            </form>
+
+            <!-- Success Alert -->
+            <div
+                v-if="$page.props.flash?.success"
+                class="mb-6 flex items-center gap-3 rounded-2xl border border-[#c4e3cf] bg-[#eef8f2] px-5 py-4 text-sm font-semibold text-[#176543]"
+            >
+                <CheckCircle2 class="h-5 w-5 shrink-0" />
+                <span>{{ $page.props.flash.success }}</span>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="mb-6 grid gap-4 sm:grid-cols-3">
+                <article class="rounded-2xl border border-[#e1e8e3] bg-white p-5 shadow-xs">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#798e81]">Total Pengguna</span>
+                    <strong class="mt-1 block font-heading text-3xl font-bold text-[#143d2b]">{{ totalPengguna }}</strong>
+                    <span class="text-xs text-[#7b8d82]">Akun aktif terdaftar</span>
+                </article>
+
+                <article class="rounded-2xl border border-[#e1e8e3] bg-white p-5 shadow-xs">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#798e81]">Administrator</span>
+                    <strong class="mt-1 block font-heading text-3xl font-bold text-[#143d2b]">{{ totalAdmin }}</strong>
+                    <span class="text-xs text-[#7b8d82]">Akses penuh sistem</span>
+                </article>
+
+                <article class="rounded-2xl border border-[#e1e8e3] bg-white p-5 shadow-xs">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#798e81]">Pengelola</span>
+                    <strong class="mt-1 block font-heading text-3xl font-bold text-[#143d2b]">{{ totalPengelola }}</strong>
+                    <span class="text-xs text-[#7b8d82]">Akses konten & arsip</span>
+                </article>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <label class="flex h-11 w-full max-w-sm items-center gap-2 rounded-xl border border-[#d3ddd6] bg-white px-4 text-[#7b8d82]">
+                    <Search class="h-4 w-4 shrink-0" />
+                    <input
+                        v-model="pencarian"
+                        class="w-full border-0 bg-transparent p-0 text-sm text-[#143d2b] outline-none placeholder:text-[#9aa79f] focus:ring-0"
+                        placeholder="Cari nama, email, atau peran..."
+                        type="search"
+                    />
+                </label>
+                <span class="text-xs text-[#7b8d82]">
+                    Menampilkan <b>{{ penggunaTersaring.length }}</b> dari {{ totalPengguna }} pengguna
+                </span>
+            </div>
+
+            <!-- Users Table Card -->
+            <section class="overflow-hidden rounded-3xl border border-[#dfe8e2] bg-white shadow-xs">
+                <div class="flex items-center justify-between gap-2 border-b border-[#e1e8e3] bg-[#f7faf8] px-4 py-2 text-xs font-medium text-[#657d70] sm:hidden">
+                    <span>← Geser ke kanan untuk melihat semua kolom</span>
+                    <span class="rounded bg-white px-1.5 py-0.5 text-[11px] font-bold text-[#24794a] shadow-xs">Tabel</span>
+                </div>
+
+                <div v-if="penggunaTersaring.length" class="w-full max-w-full overflow-x-auto overscroll-x-contain" style="-webkit-overflow-scrolling: touch;">
+                    <table class="w-full border-collapse text-left" style="min-width: 640px;">
+                        <thead class="border-b border-[#e1e8e3] bg-[#fafcfa] text-[11px] font-bold uppercase tracking-wider text-[#7b8d82]">
+                            <tr>
+                                <th class="w-14 px-5 py-4 text-center whitespace-nowrap">No</th>
+                                <th class="min-w-[220px] px-5 py-4 whitespace-nowrap">Pengguna</th>
+                                <th class="w-44 min-w-[170px] px-5 py-4 whitespace-nowrap">Peran</th>
+                                <th class="w-36 min-w-[130px] px-5 py-4 text-right whitespace-nowrap">Terdaftar</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#edf2ee] text-sm">
+                            <tr
+                                v-for="(u, index) in penggunaTersaring"
+                                :key="u.id"
+                                class="transition hover:bg-[#f8faf8]"
+                            >
+                                <td class="px-5 py-4 text-center text-xs font-semibold text-[#7b8d82] whitespace-nowrap">
+                                    {{ index + 1 }}
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap">
+                                    <div class="flex items-center gap-3">
+                                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eaf2ec] font-heading text-sm font-bold text-[#143d2b]">
+                                            {{ u.name?.slice(0, 1)?.toUpperCase() || "U" }}
+                                        </span>
+                                        <div class="min-w-0">
+                                            <strong class="block truncate font-bold text-[#143d2b]">{{ u.name }}</strong>
+                                            <span class="block truncate font-mono text-xs text-[#718579]">{{ u.email }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold"
+                                        :class="roleMeta[u.role]?.badgeClass || 'bg-[#f0f4f1] text-[#4d6355]'"
+                                    >
+                                        <component :is="roleMeta[u.role]?.icon || Shield" class="h-3.5 w-3.5" />
+                                        {{ roleMeta[u.role]?.label || roles[u.role] || u.role }}
+                                    </span>
+                                    <small v-if="u.wilayah" class="mt-1 block text-xs text-[#718579]">{{ u.wilayah }}</small>
+                                </td>
+                                <td class="px-5 py-4 text-right text-xs text-[#7b8d82] whitespace-nowrap">
+                                    {{ formatTanggal(u.created_at) }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div v-else class="grid min-h-56 place-items-center p-8 text-center">
+                    <div>
+                        <Users class="mx-auto h-8 w-8 text-[#9aa79f]" />
+                        <h3 class="mt-2 font-heading text-base font-bold text-[#143d2b]">Tidak ada pengguna ditemukan</h3>
+                        <p class="mt-1 text-xs text-[#7b8d82]">Coba sesuaikan kata kunci pencarian Anda.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </AdminLayout>
+</template>

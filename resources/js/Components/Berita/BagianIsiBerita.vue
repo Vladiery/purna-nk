@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { Building2, Copy, Image as ImageIcon, Mail, MapPin, MessageCircle } from "@lucide/vue";
 import { Link } from "@inertiajs/vue3";
 import PageContainer from "@/Components/PageContainer.vue";
+import { useSiteSettings } from "@/composables/useSiteSettings";
 
 const props = defineProps({
     berita: {
@@ -27,6 +28,8 @@ const berita = computed(() => props.berita);
 const beritaTerbaru = computed(() => props.beritaTerbaru);
 const kategoriBerita = computed(() => props.kategoriBerita);
 const beritaSebelumnya = computed(() => props.beritaSebelumnya);
+
+const { email, tautanEmail } = useSiteSettings();
 
 const tautanHalaman = ref("");
 const tautanTersalin = ref(false);
@@ -135,6 +138,19 @@ async function salinTautan() {
                         </div>
                     </section>
 
+                    <section
+                        v-if="berita.informasi_tambahan?.length"
+                        class="mt-5 rounded-2xl border border-[#f0e5ca] bg-[#fbf6e9] p-4"
+                    >
+                        <p class="mb-3 text-xs font-bold tracking-[.12em] text-[#c87926]">INFORMASI BERITA</p>
+                        <dl class="grid gap-3 sm:grid-cols-2">
+                            <div v-for="(item, index) in berita.informasi_tambahan" :key="index">
+                                <dt class="text-xs text-[#829087]">{{ item.label }}</dt>
+                                <dd class="mt-1 text-sm font-semibold text-[#355a47]">{{ item.nilai }}</dd>
+                            </div>
+                        </dl>
+                    </section>
+
                     <div class="mt-6 space-y-4 text-sm leading-7 text-[#53675c]">
                         <p v-for="(paragraf, index) in paragrafIsi" :key="index" class="whitespace-pre-line">
                             {{ paragraf }}
@@ -215,13 +231,13 @@ async function salinTautan() {
                         </p>
                         <a
                             class="mt-4 inline-flex rounded-full bg-[#fbf6e9] px-4 py-2.5 text-xs font-bold text-[#28553e] transition hover:bg-white"
-                            href="mailto:info@purnanindya.or.id"
+                            :href="tautanEmail"
                         >
                             Hubungi koordinator <span class="ml-1" aria-hidden="true">&#8599;</span>
                         </a>
-                        <a class="mt-3 flex items-center gap-2 text-[11px] text-[#f2b735]" href="mailto:info@purnanindya.or.id">
+                        <a class="mt-3 flex items-center gap-2 text-[11px] text-[#f2b735]" :href="tautanEmail">
                             <Mail class="h-3.5 w-3.5" aria-hidden="true" />
-                            info@purnanindya.or.id
+                            {{ email }}
                         </a>
                     </section>
 

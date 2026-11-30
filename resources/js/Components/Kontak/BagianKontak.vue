@@ -9,6 +9,9 @@ import {
     Smartphone,
 } from "@lucide/vue";
 import PageContainer from "@/Components/PageContainer.vue";
+import { useSiteSettings } from "@/composables/useSiteSettings";
+
+const { telepon, jamLayanan, alamatSekretariat, tautanTelepon, tautanWhatsApp } = useSiteSettings();
 
 const keperluan = [
     {
@@ -36,10 +39,6 @@ const keperluan = [
         ikon: Grid2X2,
     },
 ];
-
-function linkWhatsApp(pesan) {
-    return `https://wa.me/?text=${encodeURIComponent(pesan)}`;
-}
 </script>
 
 <template>
@@ -51,8 +50,9 @@ function linkWhatsApp(pesan) {
             <div class="grid items-start gap-8 lg:grid-cols-[2fr_.96fr]">
                 <section class="space-y-7">
                     <a
+                        id="layanan-sekretariat"
                         class="group relative flex min-h-[140px] items-center gap-5 overflow-hidden rounded-2xl bg-[#174a35] px-7 py-6 text-white shadow-sm transition hover:shadow-md max-md:flex-wrap max-md:px-5"
-                        :href="linkWhatsApp('Halo Admin Sekretariat, saya ingin menghubungi sekretariat Paguyuban Purna Nindya.')"
+                        :href="tautanWhatsApp('Halo Admin Sekretariat, saya ingin menghubungi sekretariat Paguyuban Purna Nindya.')"
                         target="_blank"
                         rel="noopener noreferrer"
                     >
@@ -71,11 +71,11 @@ function linkWhatsApp(pesan) {
                         </span>
                         <span class="relative z-10 rounded-xl border border-white/10 bg-[#173b2c]/60 px-4 py-3 text-right max-md:ml-[84px] max-md:text-left">
                             <small class="block text-xs text-white/70">Jam Operasional:</small>
-                            <b class="mt-1 block text-sm text-[#a6d8bc]">Senin – Jumat, 08.30 – 16.30 WIB</b>
+                            <b class="mt-1 block text-sm text-[#a6d8bc]">{{ jamLayanan }}</b>
                         </span>
                     </a>
 
-                    <section class="rounded-3xl border border-[#e3ebe5] bg-white p-8 shadow-sm max-md:p-5">
+                    <section id="pilih-keperluan" class="rounded-3xl border border-[#e3ebe5] bg-white p-8 shadow-sm max-md:p-5">
                         <h2 class="text-2xl font-bold tracking-tight text-[#1d2938] max-md:text-xl">
                             Apa keperluan Bapak/Ibu?
                         </h2>
@@ -88,7 +88,7 @@ function linkWhatsApp(pesan) {
                                 v-for="item in keperluan"
                                 :key="item.judul"
                                 class="group flex min-h-[90px] items-center gap-4 rounded-2xl border border-[#315b44] bg-[#eff6f1] p-4 transition hover:-translate-y-0.5 hover:bg-[#e8f2eb] hover:shadow-sm"
-                                :href="linkWhatsApp(item.pesan)"
+                                :href="tautanWhatsApp(item.pesan)"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
@@ -108,7 +108,7 @@ function linkWhatsApp(pesan) {
                 </section>
 
                 <aside class="space-y-6">
-                    <section class="rounded-3xl border border-[#e3ebe5] bg-white p-7 shadow-sm max-md:p-5">
+                    <section id="telepon-sekretariat" class="rounded-3xl border border-[#e3ebe5] bg-white p-7 shadow-sm max-md:p-5">
                         <h2 class="text-xl font-bold tracking-tight text-[#1d2938]">
                             Lebih suka menelepon?
                         </h2>
@@ -119,21 +119,21 @@ function linkWhatsApp(pesan) {
                         <div class="mt-5 space-y-4">
                             <div class="rounded-xl border border-[#d3e4d9] bg-[#eff6f1] px-4 py-3.5">
                                 <span class="block text-xs font-semibold text-[#ee791c]">TELEPON SEKRETARIAT</span>
-                                <a class="mt-1 block text-lg font-bold text-[#1d2938] transition hover:text-[#176543]" href="tel:+62218093276">
-                                    (021) 8093276
+                                <a class="mt-1 block text-lg font-bold text-[#1d2938] transition hover:text-[#176543]" :href="tautanTelepon">
+                                    {{ telepon }}
                                 </a>
                             </div>
                             <div class="rounded-xl border border-[#d3e4d9] bg-[#eff6f1] px-4 py-3.5">
                                 <span class="block text-xs font-semibold text-[#ee791c]">ALAMAT SEKRETARIAT</span>
                                 <p class="mt-1 text-sm leading-relaxed text-[#263243]">
-                                    Gedung Lama, lantai dasar, Gedung Nindya, Jakarta Timur
+                                    {{ alamatSekretariat }}
                                 </p>
                             </div>
                         </div>
 
                         <a
                             class="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#174a35] px-4 text-sm font-bold text-white transition hover:bg-[#0e3d2b]"
-                            href="tel:+62218093276"
+                            :href="tautanTelepon"
                         >
                             <Phone class="h-4 w-4 fill-current" aria-hidden="true" />
                             Telepon Sekretariat

@@ -1,7 +1,7 @@
 <script setup>
 import { Head } from "@inertiajs/vue3";
 import TataLetakPublik from "@/Layouts/TataLetakPublik.vue";
-import BagianHero from "@/Components/Galeri/BagianHero.vue";
+import HeroHalamanPublik from "@/Components/Umum/HeroHalamanPublik.vue";
 import BagianKumpulanAlbum from "@/Components/Galeri/BagianKumpulanAlbum.vue";
 
 defineProps({
@@ -15,7 +15,11 @@ defineProps({
 <template>
     <TataLetakPublik>
         <Head title="Galeri Purna Nindya" />
-        <BagianHero />
+        <HeroHalamanPublik
+            :breadcrumbs="[{ label: 'Beranda', href: '/' }, { label: 'Galeri' }]"
+            title="Galeri Purna Nindya"
+            description="Kenangan masa bekerja dan dokumentasi kegiatan anggota dari tahun ke tahun."
+        />
         <BagianKumpulanAlbum :album="album" />
     </TataLetakPublik>
 </template>

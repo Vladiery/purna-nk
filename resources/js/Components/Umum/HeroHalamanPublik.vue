@@ -15,15 +15,41 @@ defineProps({
         type: String,
         required: true,
     },
+    compact: {
+        type: Boolean,
+        default: false,
+    },
 });
 </script>
 
 <template>
     <section
-        class="relative isolate min-h-[386px] overflow-hidden bg-[#173f30] pb-12 pt-32 text-white max-md:min-h-[340px] max-md:pb-10 max-md:pt-28"
+        class="relative isolate min-h-[386px] overflow-hidden bg-[#173f30] pb-12 text-white max-md:min-h-[340px] max-md:pb-10"
+        :class="compact ? 'pt-[152px] max-md:pt-[132px]' : 'pt-32 max-md:pt-28'"
     >
+        <div class="absolute inset-y-0 right-0 -z-10 hidden w-[58%] overflow-hidden lg:block" aria-hidden="true">
+            <img
+                class="absolute inset-y-0 left-0 h-full w-[55%] object-cover object-center opacity-70"
+                style="mask-image: linear-gradient(to right, transparent 0%, black 25%, black 60%, transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 25%, black 60%, transparent 100%)"
+                src="/images/Gedung_lama.jpg"
+                alt=""
+                loading="lazy"
+                decoding="async"
+            />
+            <img
+                class="absolute inset-y-0 right-0 h-full w-[55%] object-cover object-center opacity-70"
+                style="mask-image: linear-gradient(to left, transparent 0%, black 25%, black 60%, transparent 100%); -webkit-mask-image: linear-gradient(to left, transparent 0%, black 25%, black 60%, transparent 100%)"
+                src="/images/Gedung_baru.jpg"
+                alt=""
+                loading="lazy"
+                decoding="async"
+            />
+            <div class="absolute inset-0 bg-[linear-gradient(90deg,#173b2c_0%,rgba(23,59,44,.72)_25%,rgba(23,59,44,.2)_100%)]" />
+            <div class="absolute inset-x-0 top-0 h-[35%] bg-[linear-gradient(to_bottom,rgba(23,59,44,.45)_0%,transparent_100%)]" />
+            <div class="absolute inset-x-0 bottom-0 h-[25%] bg-[linear-gradient(to_top,rgba(23,59,44,.45)_0%,transparent_100%)]" />
+        </div>
         <div
-            class="absolute inset-0 -z-10 bg-[linear-gradient(115deg,#173b2c_0%,#173b2c_58%,#214a37_58%,#214a37_100%)]"
+            class="absolute inset-0 -z-20 bg-[linear-gradient(115deg,#173b2c_0%,#173b2c_58%,#214a37_58%,#214a37_100%)]"
         />
         <span
             class="absolute bottom-0 left-0 h-20 w-20 bg-[#f28a25] [clip-path:polygon(0_0,0_100%,100%_100%)]"
@@ -50,13 +76,17 @@ defineProps({
             </nav>
 
             <h1
-                class="font-heading max-w-3xl text-[clamp(42px,4vw,50px)] leading-[1.08] font-bold tracking-tight max-md:text-4xl"
+                class="font-heading max-w-3xl leading-[1.08] font-bold tracking-tight"
+                :class="compact ? 'text-[42px] max-md:text-[34px]' : 'text-[clamp(42px,4vw,50px)] max-md:text-4xl'"
             >
                 {{ title }}
             </h1>
             <p class="mt-3 max-w-3xl text-base leading-relaxed text-[#bdd4c8]">
                 {{ description }}
             </p>
+            <div v-if="$slots.actions" class="mt-6 flex flex-wrap gap-3">
+                <slot name="actions" />
+            </div>
         </PageContainer>
     </section>
 </template>

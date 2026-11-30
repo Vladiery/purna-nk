@@ -9,7 +9,7 @@ import HeroHalamanPublik from "@/Components/Umum/HeroHalamanPublik.vue";
             { label: 'Informasi' },
             { label: 'Pusat Unduhan Dokumen' },
         ]"
-        title="Pusat Unduhan Dokumen & Berkas Paguyuban"
+        title="Pusat Unduhan Dokumen & Berkas Perkumpulan"
         description="Akses dokumen organisasi dalam satu tempat."
     />
 </template>

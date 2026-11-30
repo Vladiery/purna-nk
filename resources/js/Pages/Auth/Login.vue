@@ -26,8 +26,8 @@ function submit() {
         <div class="login-layout relative z-10 grid min-h-screen grid-cols-1 lg:grid-cols-[50%_50%]">
             <section class="login-left-panel relative min-h-[260px] overflow-hidden text-white lg:min-h-screen">
                 <div class="login-brand absolute top-[8vh] left-[7.5%] flex items-center gap-5 max-lg:top-6 max-lg:left-6 max-lg:gap-3">
-                    <span class="login-logo grid h-[68px] w-[68px] shrink-0 place-items-center rounded-full border-[4px] border-[#d78b22] bg-[#fbf6ea] text-2xl font-black text-[#176343] max-lg:h-14 max-lg:w-14 max-lg:border-[3px] max-lg:text-xl">
-                        PN
+                    <span class="login-logo grid h-[68px] w-[68px] shrink-0 place-items-center overflow-hidden rounded-full border-[4px] border-[#d78b22] bg-[#fbf6ea] p-1 max-lg:h-14 max-lg:w-14 max-lg:border-[3px]">
+                        <img class="h-full w-full object-contain" src="/images/Purna%20Nindya%20Connection%20Logo.webp" alt="Logo Purna Nindya" />
                     </span>
                     <span>
                         <b class="login-brand-name block text-2xl font-extrabold leading-tight max-lg:text-xl">Purna Nindya Karya</b>

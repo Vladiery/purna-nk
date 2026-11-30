@@ -55,6 +55,21 @@ const daftarWilayah = computed(() => [
 
 const beritaTerurut = computed(() =>
     [...props.berita].sort((beritaA, beritaB) => {
+        const prioritasKategori = (berita) => {
+            const kategori = berita.kategori?.toLocaleLowerCase("id-ID") || "";
+            const tanggalRilis = new Date(berita.diterbitkan_pada || 0).getTime();
+            const sekarang = Date.now();
+            const dalamTujuhHari = tanggalRilis >= sekarang - 7 * 24 * 60 * 60 * 1000 && tanggalRilis <= sekarang;
+
+            return kategori.includes("duka") && dalamTujuhHari ? 0 : 1;
+
+        };
+        const selisihPrioritas = prioritasKategori(beritaA) - prioritasKategori(beritaB);
+
+        if (selisihPrioritas !== 0) {
+            return selisihPrioritas;
+        }
+
         const waktuA = new Date(beritaA.diterbitkan_pada || 0).getTime();
         const waktuB = new Date(beritaB.diterbitkan_pada || 0).getTime();
 
@@ -105,6 +120,10 @@ function formatTanggal(tanggal, pendek = false) {
 function tampilkanBeritaLainnya() {
     jumlahBeritaTampil.value += 4;
 }
+
+function sembunyikanGambarGagal(event) {
+    event.currentTarget.style.display = "none";
+}
 </script>
 
 <template>
@@ -128,7 +147,7 @@ function tampilkanBeritaLainnya() {
             </div>
 
             <div class="grid items-start gap-7 lg:grid-cols-[2fr_.98fr]">
-                <section aria-label="Daftar berita" class="min-w-0">
+                <section id="daftar-berita" aria-label="Daftar berita" class="min-w-0">
                     <Link
                         v-if="beritaUnggulan"
                         class="group block overflow-hidden rounded-3xl border border-[#e1ebe4] bg-white p-0 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
@@ -137,9 +156,10 @@ function tampilkanBeritaLainnya() {
                         <div class="relative h-[255px] overflow-hidden bg-[#28533e] max-md:h-[210px]">
                             <img
                                 v-if="beritaUnggulan.gambar"
-                                class="absolute inset-0 h-full w-full object-cover"
+                                class="absolute inset-0 block h-full w-full object-cover"
                                 :src="beritaUnggulan.gambar"
                                 :alt="beritaUnggulan.judul"
+                                @error="sembunyikanGambarGagal"
                             />
                             <template v-else>
                                 <div class="absolute inset-0 bg-[#315a46]" />
@@ -216,9 +236,10 @@ function tampilkanBeritaLainnya() {
                             >
                                 <img
                                     v-if="item.gambar"
-                                    class="absolute inset-0 h-full w-full object-cover"
+                                    class="absolute inset-0 block h-full w-full object-cover"
                                     :src="item.gambar"
                                     :alt="item.judul"
+                                    @error="sembunyikanGambarGagal"
                                 />
                                 <template v-else>
                                     <div class="absolute inset-0 bg-inherit" />
@@ -294,7 +315,7 @@ function tampilkanBeritaLainnya() {
                 </section>
 
                 <aside class="space-y-5" aria-label="Pencarian dan filter berita">
-                    <section class="rounded-2xl border border-[#e1ebe4] bg-white p-5 shadow-sm">
+                    <section id="cari-berita" class="rounded-2xl border border-[#e1ebe4] bg-white p-5 shadow-sm">
                         <h2 class="font-bold text-[#1d2938]">Cari berita</h2>
                         <label class="mt-3 flex min-h-10 items-center gap-2 rounded-full bg-[#17231d] px-3 text-white">
                             <Search class="h-4 w-4 shrink-0 text-[#94a5b8]" aria-hidden="true" />
@@ -308,7 +329,7 @@ function tampilkanBeritaLainnya() {
                         </label>
                     </section>
 
-                    <section class="rounded-2xl border border-[#e1ebe4] bg-white p-5 shadow-sm">
+                    <section id="kategori-berita" class="rounded-2xl border border-[#e1ebe4] bg-white p-5 shadow-sm">
                         <h2 class="font-bold text-[#1d2938]">Kategori</h2>
                         <div class="mt-3 space-y-2.5">
                             <button
@@ -329,7 +350,7 @@ function tampilkanBeritaLainnya() {
                         </div>
                     </section>
 
-                    <section class="rounded-2xl border border-[#e1ebe4] bg-white p-5 shadow-sm">
+                    <section id="wilayah-berita" class="rounded-2xl border border-[#e1ebe4] bg-white p-5 shadow-sm">
                         <h2 class="font-bold text-[#1d2938]">Wilayah</h2>
                         <div class="mt-3 space-y-2.5">
                             <button
@@ -362,20 +383,21 @@ function tampilkanBeritaLainnya() {
                                 class="flex gap-3 py-3 first:pt-0 last:pb-0"
                             >
                                 <div
-                                    class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white"
+                                    class="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl text-white"
                                     :class="index === 1 ? 'bg-[#df8127]' : 'bg-[#20513a]'"
                                 >
                                     <img
                                         v-if="item.gambar"
-                                        class="h-full w-full rounded-xl object-cover"
+                                        class="block h-full w-full rounded-xl object-cover"
                                         :src="item.gambar"
                                         :alt="item.judul"
+                                        @error="sembunyikanGambarGagal"
                                     />
                                     <ImageIcon v-else class="h-4 w-4 text-white/50" aria-hidden="true" />
                                 </div>
-                                <div class="min-w-0">
+                                <div class="min-w-0 flex-1">
                                     <Link
-                                        class="line-clamp-2 text-xs font-semibold text-[#374457] transition hover:text-[#e8891b]"
+                                        class="line-clamp-2 min-w-0 text-xs font-semibold text-[#374457] transition hover:text-[#e8891b]"
                                         :href="`/berita/${item.slug}`"
                                     >
                                         {{ item.judul }}

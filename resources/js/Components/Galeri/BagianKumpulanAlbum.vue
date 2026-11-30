@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
+import { Link } from "@inertiajs/vue3";
 import { CalendarDays, Image as ImageIcon, Search } from "@lucide/vue";
 import PageContainer from "@/Components/PageContainer.vue";
 
@@ -93,10 +94,10 @@ function formatTanggal(tanggal) {
 </script>
 
 <template>
-    <main class="min-h-[650px] bg-[#eff6f1] pb-14 pt-5 max-md:pt-4">
+    <main id="daftar-album" class="min-h-[650px] bg-[#eff6f1] pb-14 pt-5 max-md:pt-4">
         <PageContainer>
             <section v-if="album.length" class="rounded-2xl border border-[#e2ece5] bg-white px-5 py-4 shadow-sm max-md:px-4">
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#edf1ed] pb-3">
+                <div id="filter-tahun" class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#edf1ed] pb-3">
                     <span class="w-[72px] text-[10px] font-bold uppercase tracking-wide text-[#c9793d]">Tahun</span>
                     <div class="flex flex-1 flex-wrap gap-x-4 gap-y-2">
                         <button
@@ -112,7 +113,7 @@ function formatTanggal(tanggal) {
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-3 pt-3">
+                <div id="filter-kategori" class="flex flex-wrap items-center gap-x-3 gap-y-3 pt-3">
                     <span class="w-[72px] text-[10px] font-bold uppercase tracking-wide text-[#c9793d]">Kategori</span>
                     <div class="flex flex-1 flex-wrap gap-x-4 gap-y-2">
                         <button
@@ -128,12 +129,12 @@ function formatTanggal(tanggal) {
                     </div>
                     <label class="w-full sm:ml-auto sm:w-[255px]">
                         <span class="mb-1 block text-[10px] font-medium text-[#64736a]">Cari album</span>
-                        <span class="flex h-8 items-center gap-2 rounded-full bg-[#181c1a] px-3 text-white">
-                            <Search class="h-3.5 w-3.5 shrink-0 text-[#8b969f]" aria-hidden="true" />
+                        <span class="flex h-8 items-center gap-2 rounded-full border border-[#dce8df] bg-[#f1f7f3] px-3 text-[#315642]">
+                            <Search class="h-3.5 w-3.5 shrink-0 text-[#74877c]" aria-hidden="true" />
                             <span class="sr-only">Cari nama album</span>
                             <input
                                 v-model="pencarian"
-                                class="w-full border-0 bg-transparent p-0 text-[11px] text-white placeholder:text-[#87919a] focus:ring-0"
+                                class="w-full border-0 bg-transparent p-0 text-[11px] text-[#214b36] placeholder:text-[#91a097] focus:ring-0"
                                 type="search"
                                 placeholder="Cari nama album"
                             />
@@ -157,10 +158,11 @@ function formatTanggal(tanggal) {
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        <article
+                        <Link
                             v-for="item in grup.album"
                             :key="item.id"
-                            class="overflow-hidden rounded-xl border border-[#dce8df] bg-[#123525] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                            :href="route('galeri.show', item.slug)"
+                            class="group block overflow-hidden rounded-xl border border-[#dce8df] bg-[#123525] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176543]"
                         >
                             <div
                                 class="relative grid h-[155px] place-items-center overflow-hidden bg-[#14523a]"
@@ -171,7 +173,7 @@ function formatTanggal(tanggal) {
                             >
                                 <img
                                     v-if="item.sampul"
-                                    class="absolute inset-0 h-full w-full object-cover"
+                                    class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                                     :src="item.sampul"
                                     :alt="item.judul"
                                 />
@@ -195,7 +197,7 @@ function formatTanggal(tanggal) {
                                     <span v-if="item.lokasi"> · {{ item.lokasi }}</span>
                                 </p>
                             </div>
-                        </article>
+                        </Link>
                     </div>
                 </section>
             </div>
