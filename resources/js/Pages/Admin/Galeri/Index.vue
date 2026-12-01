@@ -99,10 +99,6 @@ function formatTanggal(tanggal) {
             </button>
         </div>
 
-        <div v-if="$page.props.flash?.success" class="mb-4 rounded-xl border border-[#cce9d7] bg-[#e9f7ee] px-4 py-3 text-[15px] font-semibold text-[#1c7547]" role="status">
-            {{ $page.props.flash.success }}
-        </div>
-
         <section v-if="album.data.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Daftar album galeri">
             <Link v-for="item in album.data" :key="item.id" :href="route('admin.galeri.edit', item.id)" class="group block min-w-0 overflow-hidden rounded-xl border border-[#dce8df] bg-[#123525] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176543]">
                 <div class="relative grid h-[155px] place-items-center overflow-hidden bg-[#14523a]" :style="{ backgroundColor: item.kategori === 'Kenangan lama' ? '#c96d0b' : '#14523a', backgroundImage: 'repeating-linear-gradient(45deg,transparent 0 10px,rgba(255,255,255,.08) 11px 12px,transparent 13px 20px),repeating-linear-gradient(-45deg,transparent 0 10px,rgba(255,255,255,.08) 11px 12px,transparent 13px 20px)' }">

@@ -3,6 +3,7 @@ import { Head, Link, router, useForm } from "@inertiajs/vue3";
 import { ref } from "vue";
 import { CalendarDays, Check, ChevronLeft, Heart, Image as ImageIcon, Plus, ScrollText, Trash2 } from "@lucide/vue";
 import AdminLayout from "@/Layouts/AdminLayout.vue";
+import { confirmAction } from "@/composables/useAdminFeedback";
 
 const props = defineProps({
     berita: { type: Object, default: null },
@@ -52,8 +53,13 @@ function hapusBaris(index) {
     form.informasi_tambahan.splice(index, 1);
 }
 
-function hapusBerita() {
-    if (confirm("Hapus berita ini?")) {
+async function hapusBerita() {
+    const dikonfirmasi = await confirmAction({
+        title: "Hapus berita ini?",
+        message: "Berita dan gambar yang terkait akan dihapus permanen.",
+        confirmLabel: "Ya, hapus berita",
+    });
+    if (dikonfirmasi) {
         router.delete(route("admin.berita.destroy", props.berita.id));
     }
 }

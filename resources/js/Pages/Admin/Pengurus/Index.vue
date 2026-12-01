@@ -3,6 +3,7 @@ import { Head, Link, useForm } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import { CalendarDays, Pencil, Plus, Search, Trash2 } from "@lucide/vue";
 import AdminLayout from "@/Layouts/AdminLayout.vue";
+import { confirmAction } from "@/composables/useAdminFeedback";
 
 const props = defineProps({
     pengurus: { type: Array, default: () => [] },
@@ -48,8 +49,13 @@ const kelompokTersaring = computed(() => Object.keys(props.kelompok)
     .map((key) => ({ key, label: props.kelompok[key], anggota: pengurusTersaring.value.filter((item) => item.kelompok === key) }))
     .filter((item) => item.anggota.length));
 
-function hapusPengurus(item) {
-    if (!window.confirm(`Hapus ${item.nama} dari data pengurus?`)) {
+async function hapusPengurus(item) {
+    const dikonfirmasi = await confirmAction({
+        title: "Hapus pengurus?",
+        message: `${item.nama} akan dihapus dari daftar pengurus situs.`,
+        confirmLabel: "Ya, hapus pengurus",
+    });
+    if (!dikonfirmasi) {
         return;
     }
 

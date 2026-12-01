@@ -3,6 +3,7 @@ import { Head, Link, router, useForm } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import { CalendarDays, ChevronDown, MapPin, Newspaper, Pencil, Search, Trash2 } from "@lucide/vue";
 import AdminLayout from "@/Layouts/AdminLayout.vue";
+import { confirmAction } from "@/composables/useAdminFeedback";
 
 const props = defineProps({
     berita: { type: Array, default: () => [] },
@@ -56,10 +57,19 @@ function pilihSemuaBerita(event) {
         : beritaTerpilih.value.filter((id) => !semuaIdBerita.includes(id));
 }
 
-function hapusBeritaTerpilih() {
+async function hapusBeritaTerpilih() {
     const ids = [...beritaTerpilih.value];
 
-    if (ids.length === 0 || !window.confirm(`Hapus ${ids.length} berita terpilih? Data dan gambar terkait akan dihapus.`)) {
+    if (ids.length === 0) {
+        return;
+    }
+
+    const dikonfirmasi = await confirmAction({
+        title: "Hapus berita terpilih?",
+        message: `${ids.length} berita dan gambar terkait akan dihapus permanen.`,
+        confirmLabel: "Ya, hapus berita",
+    });
+    if (!dikonfirmasi) {
         return;
     }
 
@@ -128,7 +138,6 @@ function tanggal(tanggalBerita) {
         </div>
 
         <section class="overflow-hidden rounded-[24px] border border-[#dfe8e2] bg-white shadow-[0_2px_8px_rgba(20,61,43,.04)]" aria-label="Daftar berita">
-            <div v-if="$page.props.flash?.success" class="border-b border-[#dfe8e2] bg-[#e9f7ee] px-6 py-3 text-[15px] font-semibold text-[#1c7547]">{{ $page.props.flash.success }}</div>
             <div v-if="berita.length" class="max-h-[640px] overflow-auto">
                 <table class="w-full min-w-[880px] border-collapse text-left">
                     <thead class="sticky top-0 z-10 bg-white text-xs font-bold tracking-[.08em] text-[#829087]"><tr class="border-b border-[#dfe8e2]"><th v-if="modePilihBerita" class="w-12 px-4 py-4"><input type="checkbox" class="rounded border-[#cbd8ce] text-[#176b49] focus:ring-[#176b49]" aria-label="Pilih semua berita" :checked="semuaBeritaTerpilih" @change="pilihSemuaBerita" /></th><th class="px-6 py-4">JUDUL</th><th class="px-4 py-4">KATEGORI</th><th class="px-4 py-4">WILAYAH</th><th class="px-4 py-4">TANGGAL</th><th class="px-4 py-4">STATUS</th><th class="px-6 py-4 text-right">AKSI</th></tr></thead>

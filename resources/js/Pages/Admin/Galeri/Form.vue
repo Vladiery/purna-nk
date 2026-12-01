@@ -9,6 +9,7 @@ import {
 } from "@lucide/vue";
 import { computed, onBeforeUnmount, ref } from "vue";
 import AdminLayout from "@/Layouts/AdminLayout.vue";
+import { confirmAction } from "@/composables/useAdminFeedback";
 
 const props = defineProps({
     album: { type: Object, default: null },
@@ -134,8 +135,13 @@ function jadikanSampul() {
     }
 }
 
-function hapusFotoTersimpan(foto) {
-    if (window.confirm("Hapus foto ini dari album?")) {
+async function hapusFotoTersimpan(foto) {
+    const dikonfirmasi = await confirmAction({
+        title: "Hapus foto ini?",
+        message: "Foto akan dihapus dari album dan tidak dapat dipulihkan.",
+        confirmLabel: "Ya, hapus foto",
+    });
+    if (dikonfirmasi) {
         router.delete(route("admin.galeri.foto.destroy", { galeri: props.album.id, foto: foto.id }), {
             preserveScroll: true,
         });
@@ -171,8 +177,13 @@ function simpan() {
     form.post(url, options);
 }
 
-function hapusAlbum() {
-    if (window.confirm(`Hapus album â€œ${props.album.judul}â€ beserta semua fotonya?`)) {
+async function hapusAlbum() {
+    const dikonfirmasi = await confirmAction({
+        title: "Hapus album ini?",
+        message: `Album “${props.album.judul}” beserta semua fotonya akan dihapus permanen.`,
+        confirmLabel: "Ya, hapus album",
+    });
+    if (dikonfirmasi) {
         router.delete(route("admin.galeri.destroy", props.album.id));
     }
 }
@@ -204,10 +215,6 @@ onBeforeUnmount(() => {
                     <input ref="inputFoto" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple @change="pilihFoto" />
                 </label>
             </header>
-
-            <div v-if="$page.props.flash?.success" class="mb-5 rounded-xl border border-[#cce9d7] bg-[#e9f7ee] px-4 py-3 text-[15px] font-semibold text-[#1c7547]" role="status">
-                {{ $page.props.flash.success }}
-            </div>
 
             <form class="album-form-layout items-start" @submit.prevent="simpan">
                 <div class="min-w-0 space-y-5">

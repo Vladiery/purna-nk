@@ -51,6 +51,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
                 'penggunaBaru' => $request->session()->get('penggunaBaru'),
+                'sandiSementara' => $request->session()->get('sandiSementara'),
             ],
             'siteSettings' => function (): array {
                 try {

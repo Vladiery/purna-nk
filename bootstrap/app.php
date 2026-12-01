@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsurePanelAccess;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,12 +18,21 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $proxyConfiguration = trim((string) env('TRUSTED_PROXIES', ''));
+        if ($proxyConfiguration !== '') {
+            $proxyList = $proxyConfiguration === '*'
+                ? '*'
+                : array_values(array_filter(array_map('trim', explode(',', $proxyConfiguration))));
+            $middleware->trustProxies(at: $proxyList);
+        }
+
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
         $middleware->alias([
+            'panel.access' => EnsurePanelAccess::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,

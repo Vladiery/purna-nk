@@ -40,7 +40,7 @@ const logoMeanings = [
                     <span
                         class="inline-flex rounded-full bg-[#ffe2ca] px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#87430a] shadow-xs"
                     >
-                        &#9679; BAGIAN 3 • IDENTITAS VISUAL RESMI
+                        Identitas visual resmi
                     </span>
                     <h2
                         class="mt-4 font-heading text-3xl font-bold leading-tight tracking-tight text-[#003f24] md:text-[34px]"

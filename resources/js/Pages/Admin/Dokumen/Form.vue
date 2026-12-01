@@ -3,6 +3,7 @@ import { Head, Link, router, useForm } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import { Check, ChevronLeft, Trash2, Upload } from "@lucide/vue";
 import AdminLayout from "@/Layouts/AdminLayout.vue";
+import { confirmAction } from "@/composables/useAdminFeedback";
 
 const props = defineProps({
     dokumen: { type: Object, default: null },
@@ -60,8 +61,13 @@ function simpan() {
     });
 }
 
-function hapusDokumen() {
-    if (window.confirm("Hapus dokumen ini? Berkasnya juga akan dihapus.")) {
+async function hapusDokumen() {
+    const dikonfirmasi = await confirmAction({
+        title: "Hapus dokumen ini?",
+        message: "Dokumen dan berkas yang terkait akan dihapus permanen.",
+        confirmLabel: "Ya, hapus dokumen",
+    });
+    if (dikonfirmasi) {
         router.delete(route("admin.dokumen.destroy", props.dokumen.id));
     }
 }
@@ -78,8 +84,6 @@ function hapusDokumen() {
             </div>
             <Link :href="route('admin.dokumen.index')" class="inline-flex h-11 items-center gap-2 rounded-xl border border-[#d7e2da] bg-white px-4 font-semibold text-[#315642] hover:bg-[#f8faf8]"><ChevronLeft class="h-4 w-4" /> Kembali</Link>
         </header>
-
-        <div v-if="$page.props.flash?.success" class="mb-4 rounded-xl border border-[#cce9d7] bg-[#e9f7ee] px-4 py-3 text-[15px] font-semibold text-[#1c7547]" role="status">{{ $page.props.flash.success }}</div>
 
         <form class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]" @submit.prevent="simpan">
             <div class="space-y-5">

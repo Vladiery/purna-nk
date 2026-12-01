@@ -1,5 +1,5 @@
 <script setup>
-import { CalendarDays } from "@lucide/vue";
+import { Calendar } from "@lucide/vue";
 </script>
 
 <template>
@@ -21,7 +21,7 @@ import { CalendarDays } from "@lucide/vue";
         <span
             class="mt-5 inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm font-semibold text-brand-green"
         >
-            <CalendarDays class="h-4 w-4" /> Periode 2024 - 2027
+            <Calendar class="h-4 w-4" /> Periode 2024 - 2027
         </span>
     </header>
 </template>

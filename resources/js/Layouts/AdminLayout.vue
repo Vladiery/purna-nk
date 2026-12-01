@@ -16,6 +16,7 @@ import {
     X,
 } from "@lucide/vue";
 import { computed, ref } from "vue";
+import AdminFeedback from "@/Components/Admin/AdminFeedback.vue";
 
 defineProps({
     activeMenu: { type: String, default: "berita" },
@@ -278,5 +279,7 @@ function logout() {
             </div>
             <slot />
         </main>
+
+        <AdminFeedback />
     </div>
 </template>

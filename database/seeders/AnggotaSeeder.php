@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Anggota;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class AnggotaSeeder extends Seeder
 {
@@ -12,6 +13,10 @@ class AnggotaSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            throw new RuntimeException('AnggotaSeeder hanya boleh dijalankan di lingkungan non-production.');
+        }
+
         Anggota::query()->truncate();
 
         $anggotaUtama = [

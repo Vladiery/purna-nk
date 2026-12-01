@@ -3,7 +3,6 @@ import { Head, useForm } from "@inertiajs/vue3";
 import {
     AlertCircle,
     Check,
-    CheckCircle2,
     Eye,
     EyeOff,
     KeyRound,
@@ -70,15 +69,6 @@ function kirim() {
                     Kelola keamanan akun Anda dengan memperbarui kata sandi secara berkala.
                 </p>
             </header>
-
-            <!-- Success Alert -->
-            <div
-                v-if="$page.props.flash?.success"
-                class="mb-6 flex items-center gap-3 rounded-2xl border border-[#c4e3cf] bg-[#eef8f2] px-5 py-4 text-sm font-semibold text-[#176543]"
-            >
-                <CheckCircle2 class="h-5 w-5 shrink-0" />
-                <span>{{ $page.props.flash.success }}</span>
-            </div>
 
             <div class="grid gap-5 lg:grid-cols-[320px_1fr]">
                 <!-- Kartu Identitas -->

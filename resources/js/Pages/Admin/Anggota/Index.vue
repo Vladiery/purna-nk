@@ -3,6 +3,7 @@ import { Head, router, useForm } from "@inertiajs/vue3";
 import { CheckCircle2, Download, Pencil, Plus, Search, Trash2, Upload, UsersRound, X } from "@lucide/vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import AdminLayout from "@/Layouts/AdminLayout.vue";
+import { confirmAction } from "@/composables/useAdminFeedback";
 
 const props = defineProps({
     anggota: { type: Array, default: () => [] },
@@ -105,8 +106,14 @@ function pilihSemua(event) {
     anggotaTerpilih.value = event.target.checked ? ids : anggotaTerpilih.value.filter((id) => !ids.includes(id));
 }
 
-function hapusTerpilih() {
-    if (!anggotaTerpilih.value.length || !window.confirm(`Hapus ${anggotaTerpilih.value.length} anggota terpilih?`)) return;
+async function hapusTerpilih() {
+    if (!anggotaTerpilih.value.length) return;
+    const dikonfirmasi = await confirmAction({
+        title: "Hapus anggota terpilih?",
+        message: `${anggotaTerpilih.value.length} anggota akan dihapus permanen dari data situs.`,
+        confirmLabel: "Ya, hapus anggota",
+    });
+    if (!dikonfirmasi) return;
     formHapusBatch.ids = anggotaTerpilih.value;
     formHapusBatch.delete(route("admin.anggota.batch-destroy"), { preserveScroll: true, onSuccess: () => { anggotaTerpilih.value = []; modePilih.value = false; } });
 }
@@ -161,8 +168,6 @@ function labelStatus(status) { return status === "aktif" ? "Aktif" : status === 
             </div>
 
             <div v-if="anggotaTerpilih.length" class="mb-4 flex items-center justify-between gap-3 rounded-xl border border-[#f0d2ce] bg-[#fff8f7] px-4 py-3"><span class="text-sm font-semibold text-[#7f3d36]">{{ anggotaTerpilih.length }} anggota dipilih</span><button type="button" title="Hapus anggota terpilih" aria-label="Hapus anggota terpilih" :disabled="formHapusBatch.processing" class="grid h-10 w-10 place-items-center rounded-lg border border-[#e7c4c0] bg-white text-[#a3342c] transition hover:bg-[#fff0ee] disabled:opacity-60" @click="hapusTerpilih"><Trash2 class="h-4 w-4" /></button></div>
-            <div v-if="$page.props.flash?.success" class="mb-4 rounded-xl border border-[#cce9d7] bg-[#e9f7ee] px-4 py-3 text-sm font-semibold text-[#1c7547]">{{ $page.props.flash.success }}</div>
-
             <section class="overflow-hidden rounded-[24px] border border-[#dfe8e2] bg-white shadow-[0_2px_8px_rgba(20,61,43,.04)]">
                 <div v-if="anggota.length" class="max-h-[620px] overflow-x-auto overflow-y-auto">
                     <table class="w-full min-w-[1080px] border-collapse text-left">

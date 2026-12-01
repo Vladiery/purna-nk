@@ -58,6 +58,10 @@ class PenggunaTest extends TestCase
         $this->actingAs($pengelola)
             ->get(route('admin.pengguna.create'))
             ->assertForbidden();
+
+        $this->actingAs($pengelola)
+            ->put(route('admin.pengaturan.kontak.update'), [])
+            ->assertForbidden();
     }
 
     public function test_cannot_create_pengguna_with_invalid_data(): void
@@ -188,6 +192,16 @@ class PenggunaTest extends TestCase
         $this->assertFalse($createdUser->can('kelola anggota'));
         $this->assertFalse($createdUser->can('kelola pengaturan'));
 
+        $this->actingAs($createdUser)->get(route('admin.dokumen.index'))
+            ->assertRedirect(route('admin.pengaturan.akun.edit'));
+
+        $this->actingAs($createdUser)->put(route('admin.pengaturan.akun.update'), [
+            'password_lama' => $password,
+            'password' => 'SandiBaruKuat456',
+            'password_confirmation' => 'SandiBaruKuat456',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertFalse($createdUser->fresh()->must_change_password);
         $this->actingAs($createdUser)->get(route('admin.dokumen.index'))->assertOk();
         $this->actingAs($createdUser)->get(route('admin.pengaturan.index'))->assertForbidden();
     }
@@ -220,6 +234,84 @@ class PenggunaTest extends TestCase
         $this->assertFalse(Schema::hasColumn('users', 'role'));
     }
 
+    public function test_admin_can_disable_and_reenable_another_user(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $pengelola = User::factory()->pengelola()->create();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.pengguna.status', $pengelola))
+            ->assertSessionHasNoErrors();
+        $this->assertFalse($pengelola->fresh()->is_active);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.pengguna.status', $pengelola))
+            ->assertSessionHasNoErrors();
+        $this->assertTrue($pengelola->fresh()->is_active);
+    }
+
+    public function test_admin_can_reset_password_and_user_must_change_it(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $pengelola = User::factory()->pengelola()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.pengguna.reset-password', $pengelola))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('sandiSementara');
+
+        $pengelola->refresh();
+        $this->assertTrue($pengelola->must_change_password);
+
+        $this->actingAs($pengelola)
+            ->get(route('admin.dashboard'))
+            ->assertRedirect(route('admin.pengaturan.akun.edit'));
+    }
+
+    public function test_admin_cannot_disable_their_own_account(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.pengguna.status', $admin))
+            ->assertStatus(422);
+
+        $this->assertTrue($admin->fresh()->is_active);
+    }
+
+    public function test_disabled_user_cannot_login(): void
+    {
+        $user = User::factory()->pengelola()->create(['is_active' => false]);
+
+        $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_new_panel_user_must_change_password_before_using_the_panel(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $password = 'RahasiaKuat123';
+
+        $this->actingAs($admin)->post(route('admin.pengguna.store'), [
+            'name' => 'Pengelola Baru',
+            'email' => 'baru@purnanindya.or.id',
+            'role' => 'pengelola',
+            'password' => $password,
+            'password_confirmation' => $password,
+        ]);
+
+        $user = User::query()->where('email', 'baru@purnanindya.or.id')->firstOrFail();
+        $this->assertTrue($user->must_change_password);
+
+        $this->post(route('logout'));
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => $password])
+            ->assertRedirect(route('admin.pengaturan.akun.edit'));
+    }
+
     public function test_pengaturan_lists_role_from_spatie(): void
     {
         $admin = User::factory()->admin()->create();
@@ -234,6 +326,31 @@ class PenggunaTest extends TestCase
 
                 return $baris !== null && $baris['role'] === 'pengelola';
             })
+        );
+    }
+
+    public function test_admin_can_update_public_site_contact_settings(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $kontak = [
+            'email' => 'sekretariat@example.org',
+            'telepon' => '021-555-1234',
+            'whatsapp' => '628155551234',
+            'alamat_sekretariat' => 'Gedung Sekretariat, Jakarta',
+        ];
+
+        $this->actingAs($admin)
+            ->put(route('admin.pengaturan.kontak.update'), $kontak)
+            ->assertRedirect(route('admin.pengaturan.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('site_settings', $kontak);
+
+        $this->get(route('home'))->assertInertia(fn ($page) => $page
+            ->where('siteSettings.email', $kontak['email'])
+            ->where('siteSettings.telepon', $kontak['telepon'])
+            ->where('siteSettings.whatsapp', $kontak['whatsapp'])
+            ->where('siteSettings.alamat_sekretariat', $kontak['alamat_sekretariat'])
         );
     }
 }

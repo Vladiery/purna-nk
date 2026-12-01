@@ -3,6 +3,7 @@ import { Head, Link, router, useForm } from "@inertiajs/vue3";
 import { ChevronLeft, ChevronRight, Download, FileText, Pencil, Plus, Search, Trash2 } from "@lucide/vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import AdminLayout from "@/Layouts/AdminLayout.vue";
+import { confirmAction } from "@/composables/useAdminFeedback";
 
 const props = defineProps({
     dokumen: { type: Object, required: true },
@@ -37,10 +38,19 @@ function pilihSemuaDokumenDiHalaman(event) {
         : dokumenTerpilih.value.filter((id) => !idDiHalaman.includes(id));
 }
 
-function hapusDokumenTerpilih() {
+async function hapusDokumenTerpilih() {
     const ids = [...dokumenTerpilih.value];
 
-    if (ids.length === 0 || !window.confirm(`Hapus ${ids.length} dokumen terpilih? Berkas dokumen terkait juga akan dihapus.`)) {
+    if (ids.length === 0) {
+        return;
+    }
+
+    const dikonfirmasi = await confirmAction({
+        title: "Hapus dokumen terpilih?",
+        message: `${ids.length} dokumen dan berkasnya akan dihapus permanen.`,
+        confirmLabel: "Ya, hapus dokumen",
+    });
+    if (!dikonfirmasi) {
         return;
     }
 
@@ -140,8 +150,6 @@ function ubahTampilan(item) {
             <span class="text-sm font-semibold text-[#7f3d36]">{{ dokumenTerpilih.length }} dokumen dipilih</span>
             <button class="grid h-10 w-10 place-items-center rounded-lg border border-[#e7c4c0] bg-white text-[#a3342c] transition hover:bg-[#fff0ee] disabled:cursor-wait disabled:opacity-60" type="button" aria-label="Hapus dokumen yang dipilih" title="Hapus dokumen yang dipilih" :disabled="formHapusBatch.processing" @click="hapusDokumenTerpilih"><Trash2 class="h-4 w-4" aria-hidden="true" /></button>
         </div>
-
-        <div v-if="$page.props.flash?.success" class="mb-4 rounded-xl border border-[#cce9d7] bg-[#e9f7ee] px-4 py-3 text-[15px] font-semibold text-[#1c7547]" role="status">{{ $page.props.flash.success }}</div>
 
         <section class="overflow-hidden rounded-[24px] border border-[#dfe8e2] bg-white shadow-[0_2px_8px_rgba(20,61,43,.04)]" aria-label="Daftar dokumen">
             <div v-if="dokumen.data.length" class="overflow-x-auto">

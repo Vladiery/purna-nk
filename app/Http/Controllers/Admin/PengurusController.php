@@ -54,7 +54,7 @@ class PengurusController
         unset($data['hapus_foto']);
 
         if ($request->hasFile('foto')) {
-            $data['foto'] = $this->berkas->simpanBerkas($request->file('foto'), 'pengurus');
+            $data['foto'] = $this->berkas->simpanGambar($request->file('foto'), 'pengurus');
         }
 
         $pengurus = Pengurus::query()->create($data);
@@ -82,7 +82,7 @@ class PengurusController
 
         if ($request->hasFile('foto')) {
             $this->berkas->hapusBerkas($pengurus->foto);
-            $data['foto'] = $this->berkas->simpanBerkas($request->file('foto'), 'pengurus');
+            $data['foto'] = $this->berkas->simpanGambar($request->file('foto'), 'pengurus');
         } else {
             unset($data['foto']);
         }

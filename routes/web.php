@@ -37,7 +37,7 @@ $peranPengelolaAnggota = implode('|', [
     IzinPanel::KELOLA_ANGGOTA_WILAYAH,
 ]);
 
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () use ($peranPengelolaAnggota) {
+Route::middleware(['auth', 'panel.access'])->prefix('admin')->name('admin.')->group(function () use ($peranPengelolaAnggota) {
     Route::get('/', DashboardController::class)->middleware('role:admin|pengelola')->name('dashboard');
 
     // Konten: Berita, Galeri, Dokumen (Admin & Pengelola)
@@ -83,9 +83,12 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () us
     Route::middleware('permission:'.IzinPanel::KELOLA_PENGATURAN)->group(function () {
         Route::get('pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
         Route::put('pengaturan/hero-beranda', [PengaturanController::class, 'updateHero'])->name('pengaturan.hero-beranda.update');
+        Route::put('pengaturan/kontak', [PengaturanController::class, 'updateContact'])->name('pengaturan.kontak.update');
         Route::resource('pengguna', PenggunaPanelController::class)
             ->only(['create', 'store'])
             ->parameters(['pengguna' => 'user']);
+        Route::patch('pengguna/{user}/status', [PenggunaPanelController::class, 'toggleActive'])->name('pengguna.status');
+        Route::post('pengguna/{user}/reset-password', [PenggunaPanelController::class, 'resetPassword'])->name('pengguna.reset-password');
     });
 });
 

@@ -29,7 +29,7 @@ class PengaturanAkunController
 
         $validated = $request->validated();
 
-        $user->forceFill(['password' => $validated['password']])->save();
+        $user->forceFill(['password' => $validated['password'], 'must_change_password' => false])->save();
 
         AktivitasAdmin::catat($user, 'mengganti kata sandi', $user->name);
 

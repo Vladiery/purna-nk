@@ -1,26 +1,31 @@
 <script setup>
 import { Head, Link, useForm } from "@inertiajs/vue3";
 import {
-    CheckCircle2,
     MapPin,
     Plus,
     Save,
     Search,
     Shield,
     ShieldCheck,
+    Settings,
     UserCheck,
     Users,
+    UsersRound,
 } from "@lucide/vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import AdminLayout from "@/Layouts/AdminLayout.vue";
+import { confirmAction } from "@/composables/useAdminFeedback";
 
 const props = defineProps({
     daftarPengguna: { type: Array, default: () => [] },
     roles: { type: Object, default: () => ({}) },
     heroSettings: { type: Object, required: true },
+    contactSettings: { type: Object, required: true },
 });
 
 const pencarian = ref("");
+const tabAktif = ref("pengaturan");
+const operasiPengguna = useForm({});
 const formHero = useForm({
     hero_label: props.heroSettings.hero_label,
     hero_title: props.heroSettings.hero_title,
@@ -28,6 +33,12 @@ const formHero = useForm({
     hero_button: props.heroSettings.hero_button,
     hero_href: props.heroSettings.hero_href,
     hero_image: null,
+});
+const formKontak = useForm({
+    email: props.contactSettings.email,
+    telepon: props.contactSettings.telepon,
+    alamat_sekretariat: props.contactSettings.alamat_sekretariat,
+    whatsapp: props.contactSettings.whatsapp,
 });
 const pratinjauHero = ref(props.heroSettings.hero_image);
 
@@ -56,6 +67,10 @@ function simpanHero() {
         .post(route("admin.pengaturan.hero-beranda.update"), { forceFormData: true });
 }
 
+function simpanKontak() {
+    formKontak.put(route("admin.pengaturan.kontak.update"));
+}
+
 const roleMeta = {
     admin: { label: "Admin", badgeClass: "bg-[#eaf4ee] text-[#1e7c49]", icon: ShieldCheck },
     pengelola: { label: "Pengelola", badgeClass: "bg-[#eef2f9] text-[#2c5da8]", icon: UserCheck },
@@ -77,6 +92,7 @@ const penggunaTersaring = computed(() => {
 const totalPengguna = computed(() => props.daftarPengguna.length);
 const totalAdmin = computed(() => props.daftarPengguna.filter((u) => u.role === "admin").length);
 const totalPengelola = computed(() => props.daftarPengguna.filter((u) => u.role === "pengelola").length);
+const judulHalaman = computed(() => tabAktif.value === "pengaturan" ? "Pengaturan Panel" : "Daftar Admin");
 
 function formatTanggal(str) {
     if (!str) return "—";
@@ -87,10 +103,37 @@ function formatTanggal(str) {
         year: "numeric",
     });
 }
+
+async function ubahStatusPengguna(user) {
+    const isActive = user.is_active;
+    const dikonfirmasi = await confirmAction({
+        title: isActive ? "Nonaktifkan akun?" : "Aktifkan akun?",
+        message: isActive
+            ? `Akun ${user.name} tidak akan bisa masuk ke panel sampai diaktifkan kembali.`
+            : `Akun ${user.name} akan mendapat akses kembali ke panel.`,
+        confirmLabel: isActive ? "Ya, nonaktifkan" : "Ya, aktifkan",
+        tone: isActive ? "danger" : "warning",
+    });
+    if (!dikonfirmasi) return;
+
+    operasiPengguna.patch(route("admin.pengguna.status", user.id));
+}
+
+async function resetSandiPengguna(user) {
+    const dikonfirmasi = await confirmAction({
+        title: "Reset kata sandi?",
+        message: `Kata sandi ${user.name} akan diganti. Sandi sementara baru akan ditampilkan sekali dan wajib diganti saat login.`,
+        confirmLabel: "Ya, reset sandi",
+        tone: "warning",
+    });
+    if (!dikonfirmasi) return;
+
+    operasiPengguna.post(route("admin.pengguna.reset-password", user.id));
+}
 </script>
 
 <template>
-    <Head title="Pengaturan & Pengguna Panel - Ruang Pengelola" />
+    <Head :title="`${judulHalaman} - Ruang Pengelola`" />
     <AdminLayout active-menu="pengaturan">
         <div class="mx-auto max-w-6xl">
             <!-- Breadcrumb -->
@@ -103,19 +146,48 @@ function formatTanggal(str) {
             <!-- Page Title & Header -->
             <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 class="admin-page-title text-[#143d2b]">Pengaturan & Pengguna Panel</h1>
+                    <h1 class="admin-page-title text-[#143d2b]">{{ judulHalaman }}</h1>
                     <p class="mt-1 text-sm text-[#6b7d72]">
-                        Kelola konten hero beranda dan akun yang memiliki akses ke ruang pengelola.
+                        {{ tabAktif === 'pengaturan' ? 'Kelola konten beranda dan informasi kontak situs.' : 'Kelola akun yang memiliki akses ke ruang pengelola.' }}
                     </p>
                 </div>
                 <Link
+                    v-if="tabAktif === 'akun'"
                     :href="route('admin.pengguna.create')"
                     class="inline-flex h-12 items-center gap-2 rounded-xl bg-[#e99428] px-5 font-bold text-[#2a1b06] shadow-sm transition hover:bg-[#db8416]"
                 >
-                    <Plus class="h-5 w-5" /> Tambah pengguna
+                    <Plus class="h-5 w-5" /> Tambah akun
                 </Link>
             </header>
 
+            <div class="mb-6 grid w-full grid-cols-2 gap-1 rounded-2xl border border-[#dfe8e2] bg-white p-1.5 shadow-sm" role="tablist" aria-label="Bagian pengaturan admin">
+                <button
+                    id="tab-pengaturan-panel"
+                    type="button"
+                    role="tab"
+                    aria-controls="panel-pengaturan-panel"
+                    :aria-selected="tabAktif === 'pengaturan'"
+                    class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition"
+                    :class="tabAktif === 'pengaturan' ? 'bg-[#103d2b] text-white shadow-sm' : 'text-[#5d7165] hover:bg-[#f2f6f3]'"
+                    @click="tabAktif = 'pengaturan'"
+                >
+                    <Settings class="h-4 w-4" /> Pengaturan Panel
+                </button>
+                <button
+                    id="tab-daftar-admin"
+                    type="button"
+                    role="tab"
+                    aria-controls="panel-daftar-admin"
+                    :aria-selected="tabAktif === 'akun'"
+                    class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition"
+                    :class="tabAktif === 'akun' ? 'bg-[#103d2b] text-white shadow-sm' : 'text-[#5d7165] hover:bg-[#f2f6f3]'"
+                    @click="tabAktif = 'akun'"
+                >
+                    <UsersRound class="h-4 w-4" /> Daftar Admin
+                </button>
+            </div>
+
+            <div v-if="tabAktif === 'pengaturan'" id="panel-pengaturan-panel" role="tabpanel" aria-labelledby="tab-pengaturan-panel">
             <form class="mb-6 grid gap-5 rounded-2xl border border-[#dfe8e2] bg-white p-5 shadow-sm lg:grid-cols-[minmax(0,1fr)_280px]" @submit.prevent="simpanHero">
                 <div class="space-y-4">
                     <div>
@@ -168,13 +240,46 @@ function formatTanggal(str) {
                 </aside>
             </form>
 
-            <!-- Success Alert -->
-            <div
-                v-if="$page.props.flash?.success"
-                class="mb-6 flex items-center gap-3 rounded-2xl border border-[#c4e3cf] bg-[#eef8f2] px-5 py-4 text-sm font-semibold text-[#176543]"
-            >
-                <CheckCircle2 class="h-5 w-5 shrink-0" />
-                <span>{{ $page.props.flash.success }}</span>
+            <form class="mb-6 grid gap-5 rounded-2xl border border-[#dfe8e2] bg-white p-5 shadow-sm" @submit.prevent="simpanKontak">
+                <div>
+                    <h2 class="font-heading text-xl font-bold text-[#143d2b]">Kontak situs</h2>
+                    <p class="mt-1 text-sm text-[#6b7d72]">Informasi ini digunakan pada halaman kontak, footer, dan tautan email publik.</p>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#456453]">Email</span>
+                        <input v-model="formKontak.email" type="email" maxlength="255" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
+                        <small v-if="formKontak.errors.email" class="mt-1 block text-red-700">{{ formKontak.errors.email }}</small>
+                    </label>
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#456453]">Telepon</span>
+                        <input v-model="formKontak.telepon" maxlength="60" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
+                        <small v-if="formKontak.errors.telepon" class="mt-1 block text-red-700">{{ formKontak.errors.telepon }}</small>
+                    </label>
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#456453]">WhatsApp (kode negara, tanpa +)</span>
+                        <input v-model="formKontak.whatsapp" maxlength="20" inputmode="tel" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
+                        <small v-if="formKontak.errors.whatsapp" class="mt-1 block text-red-700">{{ formKontak.errors.whatsapp }}</small>
+                    </label>
+                    <label class="block sm:row-span-2">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#456453]">Alamat sekretariat</span>
+                        <textarea v-model="formKontak.alamat_sekretariat" maxlength="5000" rows="4" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
+                        <small v-if="formKontak.errors.alamat_sekretariat" class="mt-1 block text-red-700">{{ formKontak.errors.alamat_sekretariat }}</small>
+                    </label>
+                </div>
+                <div>
+                    <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#e99428] px-4 font-bold text-[#2a1b06] transition hover:bg-[#db8416] disabled:opacity-60" :disabled="formKontak.processing">
+                        <Save class="h-4 w-4" />{{ formKontak.processing ? 'Menyimpan...' : 'Simpan kontak' }}
+                    </button>
+                </div>
+            </form>
+            </div>
+
+            <div v-if="tabAktif === 'akun'" id="panel-daftar-admin" role="tabpanel" aria-labelledby="tab-daftar-admin">
+            <div v-if="$page.props.flash?.sandiSementara" class="mb-6 rounded-2xl border border-[#f1d59d] bg-[#fff8e8] p-5 text-sm text-[#5c4316]">
+                <h2 class="font-bold">Sandi sementara untuk {{ $page.props.flash.sandiSementara.name }}</h2>
+                <p class="mt-1">Kirimkan sandi ini secara aman. Pengguna wajib menggantinya saat masuk.</p>
+                <p class="mt-3 select-all rounded-lg bg-white px-4 py-3 font-mono font-bold">{{ $page.props.flash.sandiSementara.password }}</p>
             </div>
 
             <!-- Stats Overview -->
@@ -222,13 +327,14 @@ function formatTanggal(str) {
                 </div>
 
                 <div v-if="penggunaTersaring.length" class="w-full max-w-full overflow-x-auto overscroll-x-contain" style="-webkit-overflow-scrolling: touch;">
-                    <table class="w-full border-collapse text-left" style="min-width: 640px;">
+                    <table class="w-full border-collapse text-left" style="min-width: 920px;">
                         <thead class="border-b border-[#e1e8e3] bg-[#fafcfa] text-[11px] font-bold uppercase tracking-wider text-[#7b8d82]">
                             <tr>
                                 <th class="w-14 px-5 py-4 text-center whitespace-nowrap">No</th>
                                 <th class="min-w-[220px] px-5 py-4 whitespace-nowrap">Pengguna</th>
                                 <th class="w-44 min-w-[170px] px-5 py-4 whitespace-nowrap">Peran</th>
                                 <th class="w-36 min-w-[130px] px-5 py-4 text-right whitespace-nowrap">Terdaftar</th>
+                                <th class="min-w-[230px] px-5 py-4 text-right whitespace-nowrap">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#edf2ee] text-sm">
@@ -264,6 +370,11 @@ function formatTanggal(str) {
                                 <td class="px-5 py-4 text-right text-xs text-[#7b8d82] whitespace-nowrap">
                                     {{ formatTanggal(u.created_at) }}
                                 </td>
+                                <td class="px-5 py-4 text-right whitespace-nowrap">
+                                    <span class="mr-2 rounded-full px-2.5 py-1 text-xs font-bold" :class="u.is_active ? 'bg-[#eaf4ee] text-[#1e7c49]' : 'bg-[#fcebea] text-[#a3342c]'">{{ u.is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                                    <button v-if="u.id !== $page.props.auth?.user?.id" type="button" class="rounded-lg px-2.5 py-2 text-xs font-bold text-[#28513d] hover:bg-[#edf4ef] disabled:opacity-50" :disabled="operasiPengguna.processing" @click="ubahStatusPengguna(u)">{{ u.is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                    <button v-if="u.id !== $page.props.auth?.user?.id" type="button" class="rounded-lg px-2.5 py-2 text-xs font-bold text-[#8a5809] hover:bg-[#fff5df] disabled:opacity-50" :disabled="operasiPengguna.processing || !u.is_active" @click="resetSandiPengguna(u)">Reset sandi</button>
+                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -277,6 +388,7 @@ function formatTanggal(str) {
                     </div>
                 </div>
             </section>
+            </div>
         </div>
     </AdminLayout>
 </template>

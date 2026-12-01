@@ -47,7 +47,18 @@ class AuthenticatedSessionController
             ]);
         }
 
+        if (! Auth::user()->is_active) {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'email' => 'Akun ini telah dinonaktifkan. Hubungi administrator.',
+            ]);
+        }
+
         $request->session()->regenerate();
+
+        if (Auth::user()->must_change_password) {
+            return to_route('admin.pengaturan.akun.edit');
+        }
 
         if (Auth::user()?->hasRole(User::ROLE_KOORDINATOR_WILAYAH)) {
             return to_route('admin.anggota.index');

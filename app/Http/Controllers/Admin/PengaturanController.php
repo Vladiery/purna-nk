@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\Admin\SimpanHeroBerandaRequest;
+use App\Http\Requests\Admin\SimpanKontakSitusRequest;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\LayananBerkas;
@@ -25,13 +26,14 @@ class PengaturanController
         $daftarPengguna = User::query()
             ->with('roles:id,name')
             ->orderBy('name')
-            ->get(['id', 'name', 'email', 'wilayah', 'created_at'])
+            ->get(['id', 'name', 'email', 'wilayah', 'is_active', 'created_at'])
             ->map(fn (User $user): array => [
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->primaryRoleName(),
                 'wilayah' => $user->wilayah,
+                'is_active' => $user->is_active,
                 'created_at' => $user->created_at,
             ])
             ->values();
@@ -40,7 +42,16 @@ class PengaturanController
             'daftarPengguna' => $daftarPengguna,
             'roles' => User::ROLES,
             'heroSettings' => $this->heroSettings(),
+            'contactSettings' => $this->contactSettings(),
         ]);
+    }
+
+    public function updateContact(SimpanKontakSitusRequest $request): RedirectResponse
+    {
+        $pengaturan = SiteSetting::query()->firstOrCreate(['id' => 1], SiteSetting::DEFAULTS);
+        $pengaturan->update($request->validated());
+
+        return to_route('admin.pengaturan.index')->with('success', 'Kontak situs berhasil diperbarui.');
     }
 
     public function updateHero(SimpanHeroBerandaRequest $request): RedirectResponse
@@ -50,7 +61,7 @@ class PengaturanController
         $gambarLama = $pengaturan->hero_image;
 
         if ($request->hasFile('hero_image')) {
-            $data['hero_image'] = $this->berkas->simpanBerkas($request->file('hero_image'), 'beranda-hero');
+            $data['hero_image'] = $this->berkas->simpanGambar($request->file('hero_image'), 'beranda-hero');
         } else {
             unset($data['hero_image']);
         }
@@ -81,6 +92,23 @@ class PengaturanController
             'hero_button' => $data['hero_button'],
             'hero_href' => $data['hero_href'],
             'hero_image' => $gambar && ! str_starts_with($gambar, '/') ? LayananBerkas::url($gambar) : $gambar,
+        ];
+    }
+
+    /** @return array{email: string, telepon: string, whatsapp: string, alamat_sekretariat: string} */
+    private function contactSettings(): array
+    {
+        $pengaturan = SiteSetting::query()->first();
+        $data = array_merge(
+            SiteSetting::DEFAULTS,
+            array_filter($pengaturan?->only(array_keys(SiteSetting::DEFAULTS)) ?? [], fn (mixed $nilai): bool => $nilai !== null),
+        );
+
+        return [
+            'email' => $data['email'],
+            'telepon' => $data['telepon'],
+            'whatsapp' => $data['whatsapp'],
+            'alamat_sekretariat' => $data['alamat_sekretariat'],
         ];
     }
 }
