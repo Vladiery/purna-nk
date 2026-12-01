@@ -26,7 +26,9 @@ function submit() {
 
         <div class="mx-auto flex min-h-[calc(100vh-2.5rem)] w-full max-w-[440px] flex-col sm:min-h-[calc(100vh-3rem)]">
             <header class="flex items-center gap-4 sm:gap-5">
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[3px] border-[#ed9425] bg-[#fffdf8] font-heading text-lg font-bold text-[#123e2d] sm:h-14 sm:w-14 sm:text-xl" aria-hidden="true">PN</span>
+                <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-[#ed9425] bg-[#fffdf8] p-1 sm:h-14 sm:w-14" aria-hidden="true">
+                    <img class="h-full w-full object-contain" src="/images/Purna%20Nindya%20Connection%20Logo.webp" alt="" />
+                </span>
                 <span>
                     <span class="block font-heading text-xl font-bold leading-tight text-[#123e2d] sm:text-2xl">Purna Nindya</span>
                     <span class="mt-1 block text-[11px] font-bold tracking-[.17em] text-[#73857b] sm:text-sm">RUANG PENGELOLA</span>
