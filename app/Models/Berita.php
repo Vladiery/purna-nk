@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property \Illuminate\Support\Carbon|null $diterbitkan_pada
+ */
+
 #[Fillable([
     'judul',
     'slug',
@@ -25,6 +29,7 @@ use Illuminate\Database\Eloquent\Model;
     'diterbitkan_pada',
     'informasi_tambahan',
 ])]
+
 class Berita extends Model
 {
     /**
