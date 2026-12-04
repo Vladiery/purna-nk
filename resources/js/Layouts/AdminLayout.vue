@@ -112,14 +112,14 @@ function logout() {
                                 activeMenu === 'dashboard'
                                     ? 'bg-[#103d2b] text-white shadow-[0_4px_12px_rgba(16,61,43,.2)]'
                                     : 'text-[#4e6456] hover:bg-[#f2f6f3] hover:text-[#143d2b]',
-                                !sidebarDiperluas && 'sm:h-11 sm:w-11 sm:justify-center sm:rounded-full sm:px-0',
+                                !sidebarDiperluas && 'sm:h-10 sm:w-10 sm:justify-center sm:rounded-full sm:px-0',
                                 !sidebarDiperluas && activeMenu !== 'dashboard' && 'sm:border sm:border-[#e6ece8] sm:bg-[#f2f6f3] sm:text-[#7b8d82]',
                                 sidebarDiperluas && 'sm:h-10 sm:w-full sm:justify-start sm:gap-3 sm:rounded-[14px] sm:px-3',
                             ]"
                             :title="peranPengguna === 'koordinator_wilayah' ? 'Anggota' : 'Beranda'"
                             @click="menuMobileTerbuka = false"
                         >
-                            <component :is="peranPengguna === 'koordinator_wilayah' ? UsersRound : House" class="h-5 w-5 shrink-0" />
+                            <component :is="peranPengguna === 'koordinator_wilayah' ? UsersRound : House" class="h-5 w-5 shrink-0 sm:h-[18px] sm:w-[18px]" />
                             <span class="min-w-0 truncate text-[14px]" :class="!sidebarDiperluas && 'sm:hidden'">{{ peranPengguna === 'koordinator_wilayah' ? 'Anggota' : 'Beranda' }}</span>
                             <span v-if="!sidebarDiperluas" class="pointer-events-none absolute left-14 z-20 hidden whitespace-nowrap rounded-lg bg-[#143d2b] px-3 py-1.5 text-xs text-white shadow-md sm:group-hover:block sm:group-focus-visible:block">{{ peranPengguna === 'koordinator_wilayah' ? 'Anggota' : 'Beranda' }}</span>
                         </Link>
@@ -137,7 +137,7 @@ function logout() {
                                     activeMenu === item.key
                                         ? 'bg-[#103d2b] text-white shadow-[0_4px_12px_rgba(16,61,43,.2)] font-semibold'
                                         : 'text-[#4e6456] hover:bg-[#f2f6f3] hover:text-[#143d2b]',
-                                    !sidebarDiperluas && 'sm:h-11 sm:w-11 sm:justify-center sm:rounded-full sm:px-0',
+                                    !sidebarDiperluas && 'sm:h-10 sm:w-10 sm:justify-center sm:rounded-full sm:px-0',
                                     !sidebarDiperluas && activeMenu !== item.key && 'sm:border sm:border-[#e6ece8] sm:bg-[#f2f6f3] sm:text-[#7b8d82] sm:hover:border-[#c7d9cc]',
                                     sidebarDiperluas && 'sm:h-9 sm:w-full sm:justify-start sm:gap-2.5 sm:rounded-lg sm:px-2.5 sm:text-xs',
                                     sidebarDiperluas && activeMenu === item.key && 'sm:bg-[#103d2b] sm:text-white',
@@ -146,7 +146,7 @@ function logout() {
                                 :title="item.label"
                                 @click="menuMobileTerbuka = false"
                             >
-                                <component :is="item.icon" class="h-5 w-5 shrink-0" :class="sidebarDiperluas && 'sm:h-4 sm:w-4'" />
+                                <component :is="item.icon" class="h-5 w-5 shrink-0 sm:h-[18px] sm:w-[18px]" :class="sidebarDiperluas && 'sm:h-4 sm:w-4'" />
                                 <span class="min-w-0 flex-1 truncate text-[14px]" :class="[sidebarDiperluas && 'sm:text-xs', !sidebarDiperluas && 'sm:hidden']">{{ item.label }}</span>
                                 <span v-if="!sidebarDiperluas" class="pointer-events-none absolute left-14 z-20 hidden whitespace-nowrap rounded-lg bg-[#143d2b] px-3 py-1.5 text-xs text-white shadow-md sm:group-hover:block sm:group-focus-visible:block">{{ item.label }}</span>
                             </Link>
@@ -169,7 +169,7 @@ function logout() {
                                     activeMenu === item.key
                                         ? 'bg-[#103d2b] text-white shadow-[0_4px_12px_rgba(16,61,43,.2)] font-semibold'
                                         : 'text-[#4e6456] hover:bg-[#f2f6f3] hover:text-[#143d2b]',
-                                    !sidebarDiperluas && 'sm:h-11 sm:w-11 sm:justify-center sm:rounded-full sm:px-0',
+                                    !sidebarDiperluas && 'sm:h-10 sm:w-10 sm:justify-center sm:rounded-full sm:px-0',
                                     !sidebarDiperluas && activeMenu !== item.key && 'sm:border sm:border-[#e6ece8] sm:bg-[#f2f6f3] sm:text-[#7b8d82] sm:hover:border-[#c7d9cc]',
                                     sidebarDiperluas && 'sm:h-9 sm:w-full sm:justify-start sm:gap-2.5 sm:rounded-lg sm:px-2.5 sm:text-xs',
                                     sidebarDiperluas && activeMenu === item.key && 'sm:bg-[#103d2b] sm:text-white',
@@ -178,7 +178,7 @@ function logout() {
                                 :title="item.route ? item.label : `${item.label} — modul belum tersedia`"
                                 @click="menuMobileTerbuka = false"
                             >
-                                <component :is="item.icon" class="h-5 w-5 shrink-0" :class="sidebarDiperluas && 'sm:h-4 sm:w-4'" />
+                                <component :is="item.icon" class="h-5 w-5 shrink-0 sm:h-[18px] sm:w-[18px]" :class="sidebarDiperluas && 'sm:h-4 sm:w-4'" />
                                 <span class="min-w-0 flex-1 truncate text-[14px]" :class="[sidebarDiperluas && 'sm:text-xs', !sidebarDiperluas && 'sm:hidden']">{{ item.label }}</span>
                                 <span v-if="!sidebarDiperluas" class="pointer-events-none absolute left-14 z-20 hidden whitespace-nowrap rounded-lg bg-[#143d2b] px-3 py-1.5 text-xs text-white shadow-md sm:group-hover:block sm:group-focus-visible:block">{{ item.label }}</span>
                                 <span v-if="!item.route" class="rounded-full bg-[#fff0d8] px-1.5 py-0.5 text-[9px] font-bold text-[#b26b10]" :class="!sidebarDiperluas && 'sm:hidden'">Segera</span>
@@ -195,7 +195,7 @@ function logout() {
                             activeMenu === 'akun'
                                 ? 'bg-[#103d2b] text-white shadow-[0_4px_12px_rgba(16,61,43,.2)] font-semibold'
                                 : 'text-[#4e6456] hover:bg-[#f2f6f3] hover:text-[#143d2b]',
-                            !sidebarDiperluas && 'sm:h-10 sm:w-10 sm:justify-center sm:rounded-full sm:px-0',
+                            !sidebarDiperluas && 'sm:h-9 sm:w-9 sm:justify-center sm:rounded-full sm:px-0',
                             !sidebarDiperluas && activeMenu !== 'akun' && 'sm:border sm:border-[#e6ece8] sm:bg-[#f2f6f3] sm:text-[#7b8d82]',
                             sidebarDiperluas && 'sm:h-8 sm:w-full sm:justify-start sm:gap-2 sm:rounded-lg sm:px-2 sm:text-xs',
                             sidebarDiperluas && activeMenu === 'akun' && 'sm:bg-[#103d2b] sm:text-white',
@@ -205,7 +205,7 @@ function logout() {
                         aria-label="Akun saya"
                         @click="menuMobileTerbuka = false"
                     >
-                        <KeyRound class="h-5 w-5 shrink-0" :class="sidebarDiperluas && 'sm:h-4 sm:w-4'" />
+                        <KeyRound class="h-5 w-5 shrink-0 sm:h-[18px] sm:w-[18px]" :class="sidebarDiperluas && 'sm:h-4 sm:w-4'" />
                         <span class="min-w-0 truncate text-[14px]" :class="[sidebarDiperluas && 'sm:text-xs', !sidebarDiperluas && 'sm:hidden']">Akun saya</span>
                         <span v-if="!sidebarDiperluas" class="pointer-events-none absolute left-14 z-20 hidden whitespace-nowrap rounded-lg bg-[#143d2b] px-3 py-1.5 text-xs text-white shadow-md sm:group-hover:block sm:group-focus-visible:block">Akun saya</span>
                     </Link>
@@ -218,7 +218,7 @@ function logout() {
                             activeMenu === 'pengaturan'
                                 ? 'bg-[#103d2b] text-white shadow-[0_4px_12px_rgba(16,61,43,.2)] font-semibold'
                                 : 'text-[#4e6456] hover:bg-[#f2f6f3] hover:text-[#143d2b]',
-                            !sidebarDiperluas && 'sm:h-10 sm:w-10 sm:justify-center sm:rounded-full sm:px-0',
+                            !sidebarDiperluas && 'sm:h-9 sm:w-9 sm:justify-center sm:rounded-full sm:px-0',
                             !sidebarDiperluas && activeMenu !== 'pengaturan' && 'sm:border sm:border-[#e6ece8] sm:bg-[#f2f6f3] sm:text-[#7b8d82]',
                             sidebarDiperluas && 'sm:h-8 sm:w-full sm:justify-start sm:gap-2 sm:rounded-lg sm:px-2 sm:text-xs',
                             sidebarDiperluas && activeMenu === 'pengaturan' && 'sm:bg-[#103d2b] sm:text-white',
@@ -228,7 +228,7 @@ function logout() {
                         aria-label="Pengaturan"
                         @click="menuMobileTerbuka = false"
                     >
-                        <Settings class="h-5 w-5 shrink-0" :class="sidebarDiperluas && 'sm:h-4 sm:w-4'" />
+                        <Settings class="h-5 w-5 shrink-0 sm:h-[18px] sm:w-[18px]" :class="sidebarDiperluas && 'sm:h-4 sm:w-4'" />
                         <span class="min-w-0 truncate text-[14px]" :class="[sidebarDiperluas && 'sm:text-xs', !sidebarDiperluas && 'sm:hidden']">Pengaturan</span>
                         <span v-if="!sidebarDiperluas" class="pointer-events-none absolute left-14 z-20 hidden whitespace-nowrap rounded-lg bg-[#143d2b] px-3 py-1.5 text-xs text-white shadow-md sm:group-hover:block sm:group-focus-visible:block">Pengaturan</span>
                     </Link>
@@ -236,7 +236,7 @@ function logout() {
                     <button
                         class="group relative hidden sm:flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-xs font-medium text-[#7b8d82] transition hover:bg-[#e8f0ea] hover:text-[#143d2b]"
                         :class="[
-                            !sidebarDiperluas && 'sm:h-10 sm:w-10 sm:justify-center sm:rounded-full sm:border sm:border-[#e6ece8] sm:bg-[#f2f6f3] sm:px-0',
+                            !sidebarDiperluas && 'sm:h-9 sm:w-9 sm:justify-center sm:rounded-full sm:border sm:border-[#e6ece8] sm:bg-[#f2f6f3] sm:px-0',
                             sidebarDiperluas && 'sm:h-8 sm:w-full sm:justify-start sm:gap-2 sm:rounded-lg sm:border-transparent sm:bg-transparent sm:px-2 sm:hover:bg-[#f2f6f3]',
                         ]"
                         type="button"
@@ -245,7 +245,7 @@ function logout() {
                         :aria-expanded="sidebarDiperluas"
                         @click="sidebarDiperluas = !sidebarDiperluas"
                     >
-                        <component :is="sidebarDiperluas ? ChevronRight : ArrowRight" class="h-5 w-5 shrink-0" :class="sidebarDiperluas && 'sm:h-4 sm:w-4'" />
+                        <component :is="sidebarDiperluas ? ChevronRight : ArrowRight" class="h-5 w-5 shrink-0 sm:h-[18px] sm:w-[18px]" :class="sidebarDiperluas && 'sm:h-4 sm:w-4'" />
                         <span class="min-w-0 truncate text-[14px]" :class="[sidebarDiperluas && 'sm:text-xs', !sidebarDiperluas && 'sm:hidden']">{{ sidebarDiperluas ? 'Ringkas menu' : 'Lebarkan menu' }}</span>
                         <span v-if="!sidebarDiperluas" class="pointer-events-none absolute left-14 z-20 hidden whitespace-nowrap rounded-lg bg-[#143d2b] px-3 py-1.5 text-xs text-white shadow-md sm:group-hover:block sm:group-focus-visible:block">Lebarkan menu</span>
                     </button>

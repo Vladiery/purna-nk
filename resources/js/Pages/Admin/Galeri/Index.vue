@@ -62,7 +62,7 @@ function formatTanggal(tanggal) {
                 <p class="text-[15px] text-[#829087]">Ruang pengelola <span class="px-1">&rsaquo;</span> <b class="text-[#315642]">Galeri</b></p>
                 <div class="mt-2 flex flex-wrap items-center gap-3">
                     <h1 class="admin-page-title text-[#153e2d]">Galeri</h1>
-                    <span class="rounded-full bg-[#e1f2e8] px-3 py-1 text-[15px] font-bold text-[#25834f]">{{ jumlahAlbum }} album Â· {{ jumlahFoto }} foto</span>
+                    <span class="rounded-full bg-[#e1f2e8] px-3 py-1 text-[15px] font-bold text-[#25834f]">{{ jumlahAlbum }} album · {{ jumlahFoto }} foto</span>
                 </div>
             </div>
             <Link :href="route('admin.galeri.create')" class="inline-flex h-11 items-center gap-2 rounded-xl bg-[#ed941e] px-4 text-[15px] font-bold text-[#33220b] shadow-sm transition hover:bg-[#df8613]">
