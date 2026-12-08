@@ -8,6 +8,8 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -35,24 +37,34 @@ class AuthenticatedSessionController
             'remember' => ['sometimes', 'boolean'],
         ]);
 
+        $rateLimitKey = $this->loginRateLimitKey($credentials['email'], $request);
+
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
+            throw ValidationException::withMessages([
+                'email' => 'Email atau kata sandi salah.',
+            ]);
+        }
+
         if (! Auth::attempt(
             [
                 'email' => $credentials['email'],
                 'password' => $credentials['password'],
+                'is_active' => true,
             ],
             $request->boolean('remember'),
         )) {
+            RateLimiter::hit($rateLimitKey, 900);
+            Log::notice('Gagal masuk ke panel admin.', [
+                'email_hash' => hash('sha256', mb_strtolower(trim($credentials['email']))),
+                'ip' => $request->ip(),
+            ]);
+
             throw ValidationException::withMessages([
-                'email' => 'Email atau kata sandi tidak sesuai.',
+                'email' => 'Email atau kata sandi salah.',
             ]);
         }
 
-        if (! Auth::user()->is_active) {
-            Auth::logout();
-            throw ValidationException::withMessages([
-                'email' => 'Akun ini telah dinonaktifkan. Hubungi administrator.',
-            ]);
-        }
+        RateLimiter::clear($rateLimitKey);
 
         $request->session()->regenerate();
 
@@ -75,5 +87,10 @@ class AuthenticatedSessionController
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
+    }
+
+    private function loginRateLimitKey(string $email, Request $request): string
+    {
+        return 'login:'.hash('sha256', mb_strtolower(trim($email)).'|'.$request->ip());
     }
 }

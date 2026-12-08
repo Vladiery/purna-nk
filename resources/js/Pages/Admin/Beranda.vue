@@ -76,7 +76,7 @@ function formatWaktuRelatif(tanggal) {
                 </Link>
             </header>
 
-            <div class="grid items-start gap-3 sm:grid-cols-[minmax(0,2.1fr)_minmax(190px,1fr)]">
+            <div class="grid gap-3">
                 <section class="min-w-0 rounded-xl border border-[#dfe8e2] bg-white p-4 shadow-[0_1px_3px_rgba(20,61,43,.035)]" aria-labelledby="ringkasan-heading">
                     <div class="mb-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                         <h2 id="ringkasan-heading" class="admin-section-title text-[#143d2b]">Ringkasan konten</h2>

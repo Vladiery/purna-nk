@@ -65,12 +65,7 @@ const programKerja = [
                     data-aos="fade-up"
                     :data-aos-delay="urutan * 120"
                     data-aos-duration="750"
-                    class="group relative z-10 flex h-[310px] w-[18%] flex-col items-center justify-center overflow-hidden rounded-[22px] border border-white/15 bg-gradient-to-b px-3.5 py-5 text-center text-white shadow-lg transition-all duration-500 ease-out hover:-translate-y-3 hover:border-white/40 hover:shadow-2xl hover:shadow-emerald-950/30 max-md:h-[250px] max-md:w-full max-md:rounded-[18px] max-md:px-2 max-md:py-3"
-                    :class="
-                        program.featured
-                            ? 'from-[#14583d] to-[#073a2b] ring-1 ring-white/20'
-                            : 'from-[#24875b] to-[#0e573b]'
-                    "
+                    class="group relative z-10 flex h-[310px] w-[18%] flex-col items-center justify-center overflow-hidden rounded-[22px] border border-white/15 bg-gradient-to-b from-[#24875b] to-[#0e573b] px-3.5 py-5 text-center text-white shadow-lg transition-all duration-500 ease-out hover:-translate-y-3 hover:border-white/40 hover:shadow-2xl hover:shadow-emerald-950/30 max-md:h-[250px] max-md:w-full max-md:rounded-[18px] max-md:px-2 max-md:py-3"
                 >
                     <span
                         class="pointer-events-none absolute -top-4 -right-2 select-none text-7xl font-black text-white/5 transition-all duration-500 ease-out group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-white/15"

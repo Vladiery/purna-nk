@@ -115,7 +115,7 @@ onUnmounted(() => {
     <Teleport to="body">
         <header
             data-site-header
-            class="fixed left-1/2 z-[1000] flex h-16 w-[min(1120px,calc(100%-40px))] max-w-[1120px] -translate-x-1/2 items-center justify-between rounded-full border border-[#143d2b]/10 bg-[rgba(250,249,245,0.94)] px-0 text-[#143d2b] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-[14px] backdrop-saturate-[140%] transition-[top,box-shadow] duration-300 max-md:top-3 max-md:h-[58px] max-md:w-[calc(100%-38px)] max-md:px-0 md:max-lg:w-[calc(100%-32px)] md:max-lg:px-5"
+            class="fixed left-1/2 z-[1000] flex h-16 w-[min(1120px,calc(100%-40px))] max-w-[1120px] -translate-x-1/2 items-center justify-between rounded-full border border-[#143d2b]/10 bg-[linear-gradient(110deg,rgba(255,255,255,0.98)_0%,rgba(248,252,249,0.97)_55%,rgba(220,242,226,0.96)_100%)] px-0 text-[#143d2b] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-[14px] backdrop-saturate-[140%] transition-[top,box-shadow] duration-300 max-md:top-3 max-md:h-[58px] max-md:w-[calc(100%-38px)] max-md:px-0 md:max-lg:w-[calc(100%-32px)] md:max-lg:px-5"
             :class="[
                 isScrolled ? 'top-2 shadow-xl' : 'top-4',
                 searchOpen ? 'shadow-xl' : '',
