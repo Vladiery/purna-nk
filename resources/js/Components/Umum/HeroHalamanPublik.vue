@@ -24,6 +24,7 @@ defineProps({
 
 <template>
     <section
+        data-site-hero
         class="relative isolate min-h-[386px] overflow-hidden bg-[#173f30] pb-12 text-white max-md:min-h-[340px] max-md:pb-10"
         :class="compact ? 'pt-[152px] max-md:pt-[132px]' : 'pt-32 max-md:pt-28'"
     >

@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, onMounted, onUnmounted, ref } from "vue";
+import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { usePage } from "@inertiajs/vue3";
 import { ChevronDown, Search } from "@lucide/vue";
 
@@ -8,6 +8,7 @@ const searchOpen = ref(false);
 const searchInput = ref(null);
 const searchForm = ref(null);
 const isScrolled = ref(false);
+const isHeroTransparent = ref(false);
 const openMenu = ref(null);
 const page = usePage();
 const menuLinks = [
@@ -40,6 +41,11 @@ const menuLinks = [
 
 function updateScrollState() {
     isScrolled.value = window.scrollY > 24;
+
+    const heroSection = document.querySelector("[data-site-hero]");
+
+    isHeroTransparent.value = heroSection !== null
+        && heroSection.getBoundingClientRect().bottom > 80;
 }
 
 async function toggleSearch() {
@@ -97,6 +103,11 @@ function closeMenuOnEscape(event) {
     }
 }
 
+watch(() => page.url, async () => {
+    await nextTick();
+    updateScrollState();
+});
+
 onMounted(() => {
     updateScrollState();
     window.addEventListener("scroll", updateScrollState, { passive: true });
@@ -115,9 +126,12 @@ onUnmounted(() => {
     <Teleport to="body">
         <header
             data-site-header
-            class="fixed left-1/2 z-[1000] flex h-16 w-[min(1120px,calc(100%-40px))] max-w-[1120px] -translate-x-1/2 items-center justify-between rounded-full border border-[#143d2b]/10 bg-[linear-gradient(110deg,rgba(255,255,255,0.98)_0%,rgba(248,252,249,0.97)_55%,rgba(220,242,226,0.96)_100%)] px-0 text-[#143d2b] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-[14px] backdrop-saturate-[140%] transition-[top,box-shadow] duration-300 max-md:top-3 max-md:h-[58px] max-md:w-[calc(100%-38px)] max-md:px-0 md:max-lg:w-[calc(100%-32px)] md:max-lg:px-5"
+            class="fixed isolate left-1/2 z-[1000] flex h-16 w-[min(1120px,calc(100%-40px))] max-w-[1120px] -translate-x-1/2 items-center justify-between rounded-full border bg-transparent px-0 transition-[top,border-color,box-shadow,color] duration-500 ease-in-out before:absolute before:inset-0 before:z-[-1] before:rounded-full before:bg-[linear-gradient(110deg,rgba(255,255,255,0.98)_0%,rgba(248,252,249,0.97)_55%,rgba(220,242,226,0.96)_100%)] before:backdrop-blur-[14px] before:backdrop-saturate-[140%] before:transition-opacity before:duration-500 before:ease-in-out max-md:top-3 max-md:h-[58px] max-md:w-[calc(100%-38px)] max-md:px-0 md:max-lg:w-[calc(100%-32px)] md:max-lg:px-5"
             :class="[
-                isScrolled ? 'top-2 shadow-xl' : 'top-4',
+                isHeroTransparent
+                    ? 'border-transparent text-white shadow-none before:opacity-0'
+                    : 'border-[#143d2b]/10 text-[#143d2b] shadow-[0_8px_24px_rgba(0,0,0,0.12)] before:opacity-100',
+                isScrolled ? 'top-2' : 'top-4',
                 searchOpen ? 'shadow-xl' : '',
             ]"
         >
@@ -140,8 +154,13 @@ onUnmounted(() => {
                     class="relative flex items-center gap-0.5 max-md:flex-wrap max-md:border-b max-md:border-[#143d2b]/10 max-md:px-2"
                 >
                     <a
-                        class="shrink-0 whitespace-nowrap rounded-full py-2 text-base font-semibold text-[#143d2b] transition hover:text-[#e87516] max-md:text-[#143d2b] max-md:hover:text-[#e87516]"
-                        :class="isLinkActive(item) ? 'bg-[#e87516]/10 px-3 text-[#d9650b]' : 'px-2.5'"
+                        class="shrink-0 whitespace-nowrap rounded-full py-2 text-base font-semibold transition hover:text-[#e87516] max-md:text-[#143d2b] max-md:hover:text-[#e87516]"
+                        :class="[
+                            isLinkActive(item)
+                                ? (isHeroTransparent ? 'bg-white/15 px-3 text-white' : 'bg-[#e87516]/10 px-3 text-[#d9650b]')
+                                : 'px-2.5',
+                            isHeroTransparent ? 'text-white hover:text-white/80' : 'text-[#143d2b]',
+                        ]"
                         :href="item.href"
                         @click="menuOpen = false; openMenu = null"
                     >
@@ -149,7 +168,8 @@ onUnmounted(() => {
                     </a>
                     <button
                         v-if="item.children?.length"
-                        class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#143d2b] transition hover:bg-[#e87516]/10 hover:text-[#d9650b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e87516]"
+                        class="grid h-7 w-7 shrink-0 place-items-center rounded-full transition hover:bg-[#e87516]/10 hover:text-[#d9650b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e87516] max-md:text-[#143d2b]"
+                        :class="isHeroTransparent ? 'text-white' : 'text-[#143d2b]'"
                         type="button"
                         :aria-label="`${openMenu === item.href ? 'Tutup' : 'Lihat'} isi menu ${item.label}`"
                         :aria-expanded="openMenu === item.href"
@@ -200,7 +220,8 @@ onUnmounted(() => {
                     />
                 </form>
                 <button
-                    class="grid h-10 w-10 place-items-center rounded-full border border-[#143d2b]/15 bg-white/60 text-2xl text-[#143d2b] transition hover:border-[#e87516]/40 hover:bg-[#e87516]/10 hover:text-[#d9650b] max-md:h-9 max-md:w-9 max-md:text-xl"
+                    class="grid h-10 w-10 place-items-center rounded-full border text-2xl transition hover:border-[#e87516]/40 hover:bg-[#e87516]/10 hover:text-[#d9650b] max-md:h-9 max-md:w-9 max-md:text-xl"
+                    :class="isHeroTransparent ? 'border-white/30 bg-white/15 text-white hover:bg-white/25' : 'border-[#143d2b]/15 bg-white/60 text-[#143d2b]'"
                     :aria-label="searchOpen ? 'Tutup pencarian' : 'Buka pencarian'"
                     :aria-expanded="searchOpen"
                     @click="handleSearchButton"
@@ -211,7 +232,8 @@ onUnmounted(() => {
                     />
                 </button>
                 <button
-                    class="hidden h-10 w-10 place-items-center rounded-full border border-[#143d2b]/15 bg-white/60 text-2xl text-[#143d2b] transition hover:bg-[#e87516]/10 hover:text-[#d9650b] max-md:grid max-md:h-9 max-md:w-9 max-md:text-xl"
+                    class="hidden h-10 w-10 place-items-center rounded-full border text-2xl transition hover:bg-[#e87516]/10 hover:text-[#d9650b] max-md:grid max-md:h-9 max-md:w-9 max-md:text-xl"
+                    :class="isHeroTransparent ? 'border-white/30 bg-white/15 text-white' : 'border-[#143d2b]/15 bg-white/60 text-[#143d2b]'"
                     aria-label="Buka navigasi"
                     :aria-expanded="menuOpen"
                     @click="menuOpen = !menuOpen"

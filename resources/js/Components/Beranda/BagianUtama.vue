@@ -14,6 +14,7 @@ const {
 <template>
     <section
         id="beranda"
+        data-site-hero
         class="relative isolate h-[750px] overflow-hidden bg-[linear-gradient(115deg,#123c2d_0%,#176343_55%,#253a2b_100%)] text-white max-md:h-[690px]"
     >
         <div

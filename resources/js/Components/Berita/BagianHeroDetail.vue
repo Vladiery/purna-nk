@@ -24,7 +24,7 @@ function formatTanggal(tanggal) {
 </script>
 
 <template>
-    <section class="relative isolate overflow-hidden bg-[#103d30] pb-20 pt-28 text-white max-md:pb-16 max-md:pt-24">
+    <section data-site-hero class="relative isolate overflow-hidden bg-[#103d30] pb-20 pt-28 text-white max-md:pb-16 max-md:pt-24">
         <div class="absolute inset-0 -z-10 bg-[linear-gradient(115deg,#103d30_0%,#103d30_58%,#1a5139_58%,#1a5139_100%)]" />
         <span class="absolute bottom-0 left-0 h-12 w-12 bg-[#f28a25] [clip-path:polygon(0_0,0_100%,100%_100%)]" />
         <PageContainer>
