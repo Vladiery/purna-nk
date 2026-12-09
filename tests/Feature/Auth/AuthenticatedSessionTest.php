@@ -16,7 +16,7 @@ class AuthenticatedSessionTest extends TestCase
         Log::shouldReceive('notice')
             ->once()
             ->with('Gagal masuk ke panel admin.', [
-                'email_hash' => hash('sha256', 'admin@example.com'),
+                'email_hash' => hash_hmac('sha256', 'admin@example.com', (string) config('app.key')),
                 'ip' => '127.0.0.1',
             ]);
 

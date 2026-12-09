@@ -55,7 +55,11 @@ class AuthenticatedSessionController
         )) {
             RateLimiter::hit($rateLimitKey, 900);
             Log::notice('Gagal masuk ke panel admin.', [
-                'email_hash' => hash('sha256', mb_strtolower(trim($credentials['email']))),
+                'email_hash' => hash_hmac(
+                    'sha256',
+                    mb_strtolower(trim($credentials['email'])),
+                    (string) config('app.key'),
+                ),
                 'ip' => $request->ip(),
             ]);
 
