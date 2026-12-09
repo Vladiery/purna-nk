@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Requests\Admin\FilterAnggotaRequest;
 use App\Http\Requests\Admin\ImporAnggotaRequest;
 use App\Http\Requests\Admin\PratinjauImporAnggotaRequest;
 use App\Models\AktivitasAdmin;
@@ -42,6 +43,50 @@ class AnggotaImporController
         return response($layananSpreadsheet->buatTemplatCsv(), 200, [
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="templat-impor-anggota-purna-nindya.csv"',
+        ]);
+    }
+
+    /**
+     * Mengekspor data anggota sesuai filter dan cakupan akses pengguna dalam format Excel (.xlsx).
+     */
+    public function export(FilterAnggotaRequest $request, AnggotaSpreadsheetService $layananSpreadsheet): HttpResponse
+    {
+        Gate::authorize('viewAny', Anggota::class);
+
+        $daftarAnggota = Anggota::query()
+            ->terlihatOleh($request->user())
+            ->saring($request->validated())
+            ->orderBy('id')
+            ->get(['nomor_anggota', 'nama', 'alamat', 'telepon', 'wilayah', 'status', 'tampil_di_situs']);
+
+        $tanggal = now()->format('Y-m-d');
+
+        return response($layananSpreadsheet->buatEksporXlsx($daftarAnggota), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="data-anggota-purna-nindya-'.$tanggal.'.xlsx"',
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
+    /**
+     * Mengekspor data anggota sesuai filter dan cakupan akses pengguna dalam format CSV.
+     */
+    public function exportCsv(FilterAnggotaRequest $request, AnggotaSpreadsheetService $layananSpreadsheet): HttpResponse
+    {
+        Gate::authorize('viewAny', Anggota::class);
+
+        $daftarAnggota = Anggota::query()
+            ->terlihatOleh($request->user())
+            ->saring($request->validated())
+            ->orderBy('id')
+            ->get(['nomor_anggota', 'nama', 'alamat', 'telepon', 'wilayah', 'status', 'tampil_di_situs']);
+
+        $tanggal = now()->format('Y-m-d');
+
+        return response($layananSpreadsheet->buatEksporCsv($daftarAnggota), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="data-anggota-purna-nindya-'.$tanggal.'.csv"',
+            'Cache-Control' => 'max-age=0',
         ]);
     }
 

@@ -59,7 +59,7 @@ function formatUkuran(ukuran) {
     <main class="min-h-[520px] bg-[#f1f3f1] pb-20">
         <PageContainer>
             <section
-                class="relative z-10 mt-8 rounded-3xl border border-[#e7eee9] bg-white p-7 shadow-sm max-md:p-4"
+                class="animate-enter-up enter-delay-2 relative z-10 mt-8 rounded-3xl border border-[#e7eee9] bg-white p-7 shadow-sm max-md:p-4"
                 id="daftar-dokumen"
                 aria-label="Daftar dokumen"
             >
@@ -95,7 +95,7 @@ function formatUkuran(ukuran) {
                     </button>
                 </div>
 
-                <div class="overflow-hidden rounded-3xl bg-white shadow-sm">
+                <div class="animate-enter-up enter-delay-3 overflow-hidden rounded-3xl bg-white shadow-sm">
                     <div
                         class="flex min-h-[58px] items-center justify-between gap-3 bg-[#24704f] px-6 text-white max-sm:px-4"
                     >
@@ -117,11 +117,11 @@ function formatUkuran(ukuran) {
                         <li
                             v-for="dokumen in dokumenTersaring"
                             :key="dokumen.id"
-                            class="flex items-center justify-between gap-5 px-5 py-4 max-sm:flex-wrap max-sm:px-4"
+                            class="group flex items-center justify-between gap-5 px-5 py-4 transition-colors duration-200 hover:bg-[#f7fbf8] max-sm:flex-wrap max-sm:px-4"
                         >
                             <div class="flex min-w-0 items-center gap-4">
                                 <span
-                                    class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#fff0dc] text-[#e7841c]"
+                                    class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#fff0dc] text-[#e7841c] transition-transform duration-200 group-hover:scale-105"
                                 >
                                     <FileText class="h-6 w-6" aria-hidden="true" />
                                 </span>

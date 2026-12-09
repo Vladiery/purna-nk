@@ -96,7 +96,7 @@ function formatTanggal(tanggal) {
 <template>
     <main id="daftar-album" class="min-h-[650px] bg-[#eff6f1] pb-14 pt-5 max-md:pt-4">
         <PageContainer>
-            <section v-if="album.length" class="rounded-2xl border border-[#e2ece5] bg-white px-5 py-4 shadow-sm max-md:px-4">
+            <section v-if="album.length" class="animate-enter-up enter-delay-2 rounded-2xl border border-[#e2ece5] bg-white px-5 py-4 shadow-sm max-md:px-4">
                 <div id="filter-tahun" class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#edf1ed] pb-3">
                     <span class="w-[72px] text-[10px] font-bold uppercase tracking-wide text-[#c9793d]">Tahun</span>
                     <div class="flex flex-1 flex-wrap gap-x-4 gap-y-2">
@@ -147,7 +147,7 @@ function formatTanggal(tanggal) {
                 {{ albumTersaring.length }} album, {{ jumlahFoto }} foto
             </p>
 
-            <div v-if="albumPerTahun.length" class="mt-4 space-y-10">
+            <div v-if="albumPerTahun.length" class="animate-enter-up enter-delay-3 mt-4 space-y-10">
                 <section v-for="grup in albumPerTahun" :key="grup.tahun">
                     <div class="mb-4 flex items-center gap-3">
                         <h2 class="font-heading text-xl font-bold text-[#174a35]">{{ grup.tahun }}</h2>

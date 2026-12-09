@@ -2,15 +2,18 @@
 import { Head, Link, useForm } from "@inertiajs/vue3";
 import {
     MapPin,
+    Pencil,
     Plus,
     Save,
     Search,
     Shield,
     ShieldCheck,
     Settings,
+    Trash2,
     UserCheck,
     Users,
     UsersRound,
+    X,
 } from "@lucide/vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import AdminLayout from "@/Layouts/AdminLayout.vue";
@@ -19,6 +22,7 @@ import { confirmAction } from "@/composables/useAdminFeedback";
 const props = defineProps({
     daftarPengguna: { type: Array, default: () => [] },
     roles: { type: Object, default: () => ({}) },
+    wilayahOptions: { type: Array, default: () => [] },
     heroSettings: { type: Object, required: true },
     contactSettings: { type: Object, required: true },
 });
@@ -26,6 +30,14 @@ const props = defineProps({
 const pencarian = ref("");
 const tabAktif = ref("pengaturan");
 const operasiPengguna = useForm({});
+const modalUbahPengguna = ref(false);
+const penggunaDiedit = ref(null);
+const formUbahPengguna = useForm({
+    name: "",
+    email: "",
+    role: "pengelola",
+    wilayah: "",
+});
 const formHero = useForm({
     hero_label: props.heroSettings.hero_label,
     hero_title: props.heroSettings.hero_title,
@@ -37,6 +49,7 @@ const formHero = useForm({
 const formKontak = useForm({
     email: props.contactSettings.email,
     telepon: props.contactSettings.telepon,
+    jam_layanan: props.contactSettings.jam_layanan,
     alamat_sekretariat: props.contactSettings.alamat_sekretariat,
     whatsapp: props.contactSettings.whatsapp,
 });
@@ -117,6 +130,48 @@ async function ubahStatusPengguna(user) {
     if (!dikonfirmasi) return;
 
     operasiPengguna.patch(route("admin.pengguna.status", user.id));
+}
+
+watch(() => formUbahPengguna.role, (role) => {
+    if (role !== "koordinator_wilayah") {
+        formUbahPengguna.wilayah = "";
+    }
+});
+
+function bukaUbahPengguna(user) {
+    penggunaDiedit.value = user;
+    formUbahPengguna.clearErrors();
+    formUbahPengguna.name = user.name || "";
+    formUbahPengguna.email = user.email || "";
+    formUbahPengguna.role = user.role || "pengelola";
+    formUbahPengguna.wilayah = user.wilayah || "";
+    modalUbahPengguna.value = true;
+}
+
+function simpanUbahPengguna() {
+    if (!penggunaDiedit.value) return;
+
+    formUbahPengguna.put(route("admin.pengguna.update", penggunaDiedit.value.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            modalUbahPengguna.value = false;
+            penggunaDiedit.value = null;
+        },
+    });
+}
+
+async function hapusPengguna(user) {
+    const dikonfirmasi = await confirmAction({
+        title: "Hapus akun pengguna?",
+        message: `Akun ${user.name} (${user.email}) akan dihapus permanen dan tidak lagi bisa masuk ke panel.`,
+        confirmLabel: "Ya, hapus akun",
+        tone: "danger",
+    });
+    if (!dikonfirmasi) return;
+
+    operasiPengguna.delete(route("admin.pengguna.destroy", user.id), {
+        preserveScroll: true,
+    });
 }
 
 async function resetSandiPengguna(user) {
@@ -261,9 +316,14 @@ async function resetSandiPengguna(user) {
                         <input v-model="formKontak.whatsapp" maxlength="20" inputmode="tel" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
                         <small v-if="formKontak.errors.whatsapp" class="mt-1 block text-red-700">{{ formKontak.errors.whatsapp }}</small>
                     </label>
-                    <label class="block sm:row-span-2">
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#456453]">Jam layanan</span>
+                        <input v-model="formKontak.jam_layanan" maxlength="120" placeholder="Senin - Jumat, 08.30 - 16.30 WIB" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
+                        <small v-if="formKontak.errors.jam_layanan" class="mt-1 block text-red-700">{{ formKontak.errors.jam_layanan }}</small>
+                    </label>
+                    <label class="block sm:col-span-2">
                         <span class="mb-1.5 block text-sm font-semibold text-[#456453]">Alamat sekretariat</span>
-                        <textarea v-model="formKontak.alamat_sekretariat" maxlength="5000" rows="4" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
+                        <textarea v-model="formKontak.alamat_sekretariat" maxlength="5000" rows="3" class="w-full rounded-xl border border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm text-[#143d2b] focus:border-[#176543] focus:ring-[#176543]/15" required />
                         <small v-if="formKontak.errors.alamat_sekretariat" class="mt-1 block text-red-700">{{ formKontak.errors.alamat_sekretariat }}</small>
                     </label>
                 </div>
@@ -372,8 +432,10 @@ async function resetSandiPengguna(user) {
                                 </td>
                                 <td class="px-5 py-4 text-right whitespace-nowrap">
                                     <span class="mr-2 rounded-full px-2.5 py-1 text-xs font-bold" :class="u.is_active ? 'bg-[#eaf4ee] text-[#1e7c49]' : 'bg-[#fcebea] text-[#a3342c]'">{{ u.is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                                    <button type="button" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[#176543] hover:bg-[#edf4ef] disabled:opacity-50" :disabled="operasiPengguna.processing" @click="bukaUbahPengguna(u)"><Pencil class="h-3.5 w-3.5" /> Ubah</button>
                                     <button v-if="u.id !== $page.props.auth?.user?.id" type="button" class="rounded-lg px-2.5 py-2 text-xs font-bold text-[#28513d] hover:bg-[#edf4ef] disabled:opacity-50" :disabled="operasiPengguna.processing" @click="ubahStatusPengguna(u)">{{ u.is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                                     <button v-if="u.id !== $page.props.auth?.user?.id" type="button" class="rounded-lg px-2.5 py-2 text-xs font-bold text-[#8a5809] hover:bg-[#fff5df] disabled:opacity-50" :disabled="operasiPengguna.processing || !u.is_active" @click="resetSandiPengguna(u)">Reset sandi</button>
+                                    <button v-if="u.id !== $page.props.auth?.user?.id" type="button" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[#a3342c] hover:bg-[#fcebea] disabled:opacity-50" :disabled="operasiPengguna.processing" @click="hapusPengguna(u)"><Trash2 class="h-3.5 w-3.5" /> Hapus</button>
                                 </td>
                             </tr>
                         </tbody>
@@ -389,6 +451,56 @@ async function resetSandiPengguna(user) {
                 </div>
             </section>
             </div>
+        </div>
+
+        <div v-if="modalUbahPengguna" class="fixed inset-0 z-[70] grid place-items-center bg-[#103d2b]/45 p-4 backdrop-blur-sm" @click.self="modalUbahPengguna = false">
+            <form class="w-full max-w-lg overflow-hidden rounded-[24px] bg-white shadow-2xl" @submit.prevent="simpanUbahPengguna">
+                <header class="flex items-center justify-between border-b border-[#e1e8e3] px-6 py-5">
+                    <div>
+                        <h2 class="font-heading text-2xl font-bold text-[#143d2b]">Ubah pengguna panel</h2>
+                        <p class="mt-1 text-sm text-[#718479]">Perbarui identitas, peran, atau wilayah penugasan akun.</p>
+                    </div>
+                    <button type="button" class="rounded-lg p-2 text-[#6c7c73] hover:bg-[#f2f6f3]" aria-label="Tutup" @click="modalUbahPengguna = false">
+                        <X class="h-5 w-5" />
+                    </button>
+                </header>
+                <div class="space-y-4 p-6">
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#28513d]">Nama lengkap</span>
+                        <input v-model="formUbahPengguna.name" type="text" maxlength="255" class="w-full rounded-xl border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm focus:border-[#176543] focus:ring-[#176543]/15" required />
+                        <small v-if="formUbahPengguna.errors.name" class="mt-1 block text-red-700">{{ formUbahPengguna.errors.name }}</small>
+                    </label>
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#28513d]">Alamat email</span>
+                        <input v-model="formUbahPengguna.email" type="email" maxlength="255" class="w-full rounded-xl border-[#d3ddd6] bg-[#fbfdfb] px-4 py-3 text-sm focus:border-[#176543] focus:ring-[#176543]/15" required />
+                        <small v-if="formUbahPengguna.errors.email" class="mt-1 block text-red-700">{{ formUbahPengguna.errors.email }}</small>
+                    </label>
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#28513d]">Peran</span>
+                        <select
+                            v-model="formUbahPengguna.role"
+                            :disabled="penggunaDiedit?.id === $page.props.auth?.user?.id"
+                            class="w-full rounded-xl border-[#d3ddd6] bg-white px-4 py-3 text-sm focus:border-[#176543] focus:ring-[#176543]/15 disabled:bg-[#f4f7f5] disabled:text-[#7b8d82]"
+                        >
+                            <option v-for="(label, key) in roles" :key="key" :value="key">{{ label }}</option>
+                        </select>
+                        <small v-if="penggunaDiedit?.id === $page.props.auth?.user?.id" class="mt-1 block text-xs text-[#7b8d82]">Peran akun sendiri tidak dapat diubah di sini.</small>
+                        <small v-if="formUbahPengguna.errors.role" class="mt-1 block text-red-700">{{ formUbahPengguna.errors.role }}</small>
+                    </label>
+                    <label v-if="formUbahPengguna.role === 'koordinator_wilayah'" class="block">
+                        <span class="mb-1.5 block text-sm font-semibold text-[#28513d]">Wilayah penugasan</span>
+                        <select v-model="formUbahPengguna.wilayah" class="w-full rounded-xl border-[#d3ddd6] bg-white px-4 py-3 text-sm focus:border-[#176543] focus:ring-[#176543]/15" required>
+                            <option value="">Pilih wilayah</option>
+                            <option v-for="wilayah in wilayahOptions" :key="wilayah" :value="wilayah">{{ wilayah }}</option>
+                        </select>
+                        <small v-if="formUbahPengguna.errors.wilayah" class="mt-1 block text-red-700">{{ formUbahPengguna.errors.wilayah }}</small>
+                    </label>
+                </div>
+                <footer class="flex justify-end gap-3 border-t border-[#e1e8e3] px-6 py-4">
+                    <button type="button" class="rounded-xl border border-[#d3ddd6] px-5 py-2.5 text-sm font-semibold text-[#355443]" @click="modalUbahPengguna = false">Batal</button>
+                    <button type="submit" :disabled="formUbahPengguna.processing" class="rounded-xl bg-[#ed941e] px-5 py-2.5 text-sm font-bold text-[#33220b] disabled:opacity-60">{{ formUbahPengguna.processing ? 'Menyimpan...' : 'Simpan perubahan' }}</button>
+                </footer>
+            </form>
         </div>
     </AdminLayout>
 </template>

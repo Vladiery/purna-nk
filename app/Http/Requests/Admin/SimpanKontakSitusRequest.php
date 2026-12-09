@@ -26,6 +26,7 @@ class SimpanKontakSitusRequest extends FormRequest
             'email' => ['required', 'email', 'max:255'],
             'telepon' => ['required', 'string', 'max:60'],
             'whatsapp' => ['required', 'string', 'max:20'],
+            'jam_layanan' => ['required', 'string', 'max:120'],
             'alamat_sekretariat' => ['required', 'string', 'max:5000'],
         ];
     }

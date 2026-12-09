@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\User;
+use App\Support\WilayahAnggota;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
@@ -336,6 +337,7 @@ class PenggunaTest extends TestCase
             'email' => 'sekretariat@example.org',
             'telepon' => '021-555-1234',
             'whatsapp' => '628155551234',
+            'jam_layanan' => 'Senin - Kamis, 09.00 - 15.00 WIB',
             'alamat_sekretariat' => 'Gedung Sekretariat, Jakarta',
         ];
 
@@ -350,7 +352,70 @@ class PenggunaTest extends TestCase
             ->where('siteSettings.email', $kontak['email'])
             ->where('siteSettings.telepon', $kontak['telepon'])
             ->where('siteSettings.whatsapp', $kontak['whatsapp'])
+            ->where('siteSettings.jam_layanan', $kontak['jam_layanan'])
             ->where('siteSettings.alamat_sekretariat', $kontak['alamat_sekretariat'])
         );
+    }
+
+    public function test_admin_can_update_panel_user_profile_role_and_wilayah(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $target = User::factory()->pengelola()->create([
+            'name' => 'Pengelola Lama',
+            'email' => 'lama@purnanindya.or.id',
+        ]);
+        $wilayah = WilayahAnggota::OPTIONS[2];
+
+        $this->actingAs($admin)
+            ->put(route('admin.pengguna.update', $target), [
+                'name' => 'Koordinator Baru',
+                'email' => 'baru.korwil@purnanindya.or.id',
+                'role' => User::ROLE_KOORDINATOR_WILAYAH,
+                'wilayah' => $wilayah,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $target->refresh();
+        $this->assertSame('Koordinator Baru', $target->name);
+        $this->assertSame('baru.korwil@purnanindya.or.id', $target->email);
+        $this->assertSame($wilayah, $target->wilayah);
+        $this->assertTrue($target->hasRole(User::ROLE_KOORDINATOR_WILAYAH));
+    }
+
+    public function test_admin_cannot_demote_or_delete_self(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->put(route('admin.pengguna.update', $admin), [
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'role' => User::ROLE_PENGELOLA,
+                'wilayah' => null,
+            ])
+            ->assertStatus(422);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.pengguna.destroy', $admin))
+            ->assertStatus(422);
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    }
+
+    public function test_admin_can_delete_other_panel_user(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $target = User::factory()->pengelola()->create(['name' => 'Akun Dihapus']);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.pengguna.destroy', $target))
+            ->assertSessionHas('success', 'Pengguna berhasil dihapus.');
+
+        $this->assertDatabaseMissing('users', ['id' => $target->id]);
+        $this->assertDatabaseHas('aktivitas_admins', [
+            'user_id' => $admin->id,
+            'aksi' => 'menghapus pengguna panel',
+            'target' => 'Akun Dihapus',
+        ]);
     }
 }

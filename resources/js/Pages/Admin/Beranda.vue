@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { Head, Link, usePage } from "@inertiajs/vue3";
 import { ArrowRight, ArrowUpRight, Pencil, Search } from "@lucide/vue";
 import { computed, ref } from "vue";
@@ -129,9 +129,16 @@ function formatWaktuRelatif(tanggal) {
                 </section>
 
                 <aside class="rounded-xl border border-[#dfe8e2] bg-white p-4" aria-labelledby="aktivitas-heading">
-                    <div class="mb-2 flex items-center justify-between">
+                    <div class="mb-2 flex items-center justify-between gap-2">
                         <h2 id="aktivitas-heading" class="admin-section-title text-[#143d2b]">Aktivitas terakhir</h2>
-                        <span class="text-xs text-[#84938a]">{{ aktivitasTerakhir.length }} aktivitas</span>
+                        <Link
+                            v-if="$page.props.auth?.user?.permissions?.includes('kelola pengaturan')"
+                            :href="route('admin.aktivitas.index')"
+                            class="shrink-0 text-xs font-semibold text-[#176b49] hover:underline"
+                        >
+                            Lihat semua ›
+                        </Link>
+                        <span v-else class="text-xs text-[#84938a]">{{ aktivitasTerakhir.length }} aktivitas</span>
                     </div>
                     <div v-if="aktivitasTerakhir.length" class="mt-4 border-l border-[#cbded1] pl-3">
                         <div v-for="(aktivitas, index) in aktivitasTerakhir" :key="aktivitas.id" class="relative pb-4 last:pb-0">

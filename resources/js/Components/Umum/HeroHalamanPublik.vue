@@ -19,6 +19,10 @@ defineProps({
         type: Boolean,
         default: false,
     },
+    animate: {
+        type: Boolean,
+        default: false,
+    },
 });
 </script>
 
@@ -59,6 +63,7 @@ defineProps({
         <PageContainer wide>
             <nav
                 class="mb-3 flex flex-wrap items-center gap-2 text-sm text-white/65"
+                :class="animate && 'animate-enter-up'"
                 aria-label="Breadcrumb"
             >
                 <template v-for="(breadcrumb, index) in breadcrumbs" :key="breadcrumb.label">
@@ -78,11 +83,17 @@ defineProps({
 
             <h1
                 class="font-heading max-w-3xl leading-[1.08] font-bold tracking-tight"
-                :class="compact ? 'text-[42px] max-md:text-[34px]' : 'text-[clamp(42px,4vw,50px)] max-md:text-4xl'"
+                :class="[
+                    compact ? 'text-[42px] max-md:text-[34px]' : 'text-[clamp(42px,4vw,50px)] max-md:text-4xl',
+                    animate && 'animate-enter-up enter-delay-1',
+                ]"
             >
                 {{ title }}
             </h1>
-            <p class="mt-3 max-w-3xl text-base leading-relaxed text-[#bdd4c8]">
+            <p
+                class="mt-3 max-w-3xl text-base leading-relaxed text-[#bdd4c8]"
+                :class="animate && 'animate-enter-up enter-delay-2'"
+            >
                 {{ description }}
             </p>
             <div v-if="$slots.actions" class="mt-6 flex flex-wrap gap-3">

@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\SimpanKontakSitusRequest;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\LayananBerkas;
+use App\Support\WilayahAnggota;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -41,6 +42,7 @@ class PengaturanController
         return Inertia::render('Admin/Pengaturan/Index', [
             'daftarPengguna' => $daftarPengguna,
             'roles' => User::ROLES,
+            'wilayahOptions' => array_slice(WilayahAnggota::OPTIONS, 0, 7),
             'heroSettings' => $this->heroSettings(),
             'contactSettings' => $this->contactSettings(),
         ]);
@@ -95,7 +97,7 @@ class PengaturanController
         ];
     }
 
-    /** @return array{email: string, telepon: string, whatsapp: string, alamat_sekretariat: string} */
+    /** @return array{email: string, telepon: string, whatsapp: string, jam_layanan: string, alamat_sekretariat: string} */
     private function contactSettings(): array
     {
         $pengaturan = SiteSetting::query()->first();
@@ -108,6 +110,7 @@ class PengaturanController
             'email' => $data['email'],
             'telepon' => $data['telepon'],
             'whatsapp' => $data['whatsapp'],
+            'jam_layanan' => $data['jam_layanan'],
             'alamat_sekretariat' => $data['alamat_sekretariat'],
         ];
     }

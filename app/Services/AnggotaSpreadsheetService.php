@@ -26,6 +26,214 @@ class AnggotaSpreadsheetService
     }
 
     /**
+     * Mengekspor daftar anggota ke format CSV.
+     *
+     * @param  iterable<int, Anggota>  $daftarAnggota
+     */
+    public function buatEksporCsv(iterable $daftarAnggota): string
+    {
+        $stream = fopen('php://temp', 'r+');
+        fputcsv($stream, ['NO', 'NO ANGG', 'NAMA', 'ALAMAT', 'NO HP', 'WILAYAH', 'STATUS', 'TAMPIL DI SITUS'], ',', '"', '');
+
+        $nomor = 1;
+        foreach ($daftarAnggota as $anggota) {
+            fputcsv($stream, [
+                $nomor,
+                $this->amanUntukSpreadsheet((string) $anggota->nomor_anggota),
+                $this->amanUntukSpreadsheet((string) $anggota->nama),
+                $this->amanUntukSpreadsheet((string) ($anggota->alamat ?? '')),
+                $this->amanUntukSpreadsheet((string) ($anggota->telepon ?? '')),
+                $this->amanUntukSpreadsheet((string) ($anggota->wilayah ?? '')),
+                $this->labelStatus((string) $anggota->status),
+                $anggota->tampil_di_situs ? 'Ya' : 'Tidak',
+            ], ',', '"', '');
+            $nomor++;
+        }
+
+        rewind($stream);
+        $content = stream_get_contents($stream);
+        fclose($stream);
+
+        return "\xEF\xBB\xBF".rtrim($content, "\r\n")."\r\n";
+    }
+
+    /**
+     * Mengekspor daftar anggota ke format Excel (.xlsx).
+     *
+     * @param  iterable<int, Anggota>  $daftarAnggota
+     */
+    public function buatEksporXlsx(iterable $daftarAnggota): string
+    {
+        $tempFile = tempnam(sys_get_temp_dir(), 'xlsx_exp_');
+        $zip = new ZipArchive;
+        $zip->open($tempFile, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+
+        $contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>';
+        $zip->addFromString('[Content_Types].xml', $contentTypes);
+
+        $rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>';
+        $zip->addFromString('_rels/.rels', $rootRels);
+
+        $wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>';
+        $zip->addFromString('xl/_rels/workbook.xml.rels', $wbRels);
+
+        $workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Data Anggota" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>';
+        $zip->addFromString('xl/workbook.xml', $workbook);
+
+        $styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="2">
+    <font><sz val="11"/><color theme="1"/><name val="Segoe UI"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Segoe UI"/></font>
+  </fonts>
+  <fills count="4">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF103D2B"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF6F9F6"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFD1DBD4"/></left>
+      <right style="thin"><color rgb="FFD1DBD4"/></right>
+      <top style="thin"><color rgb="FFD1DBD4"/></top>
+      <bottom style="thin"><color rgb="FFD1DBD4"/></bottom>
+    </border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="3">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" wrapText="1"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+  </cellXfs>
+</styleSheet>';
+        $zip->addFromString('xl/styles.xml', $styles);
+
+        $zip->addFromString('xl/worksheets/sheet1.xml', $this->buatXmlEksporAnggota($daftarAnggota));
+        $zip->close();
+
+        $content = file_get_contents($tempFile);
+        @unlink($tempFile);
+
+        return $content;
+    }
+
+    /**
+     * Membuat XML lembar kerja untuk ekspor data anggota.
+     *
+     * @param  iterable<int, Anggota>  $daftarAnggota
+     */
+    protected function buatXmlEksporAnggota(iterable $daftarAnggota): string
+    {
+        $headers = [
+            'A1' => 'NO',
+            'B1' => 'NO ANGG',
+            'C1' => 'NAMA',
+            'D1' => 'ALAMAT',
+            'E1' => 'NO HP',
+            'F1' => 'WILAYAH',
+            'G1' => 'STATUS',
+            'H1' => 'TAMPIL DI SITUS',
+        ];
+
+        $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="8" customWidth="1"/>
+    <col min="2" max="2" width="18" customWidth="1"/>
+    <col min="3" max="3" width="30" customWidth="1"/>
+    <col min="4" max="4" width="42" customWidth="1"/>
+    <col min="5" max="5" width="20" customWidth="1"/>
+    <col min="6" max="6" width="38" customWidth="1"/>
+    <col min="7" max="7" width="14" customWidth="1"/>
+    <col min="8" max="8" width="18" customWidth="1"/>
+  </cols>
+  <sheetData>
+    <row r="1" ht="28" customHeight="1">';
+
+        foreach ($headers as $cellRef => $title) {
+            $xml .= '<c r="'.$cellRef.'" s="1" t="inlineStr"><is><t>'.$this->escapeXml($title).'</t></is></c>';
+        }
+        $xml .= '</row>';
+
+        $cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+        $rowNum = 2;
+        $nomor = 1;
+
+        foreach ($daftarAnggota as $anggota) {
+            $styleId = ($rowNum % 2 === 0) ? '0' : '2';
+            $baris = [
+                (string) $nomor,
+                $this->amanUntukSpreadsheet((string) $anggota->nomor_anggota),
+                $this->amanUntukSpreadsheet((string) $anggota->nama),
+                $this->amanUntukSpreadsheet((string) ($anggota->alamat ?? '')),
+                $this->amanUntukSpreadsheet((string) ($anggota->telepon ?? '')),
+                $this->amanUntukSpreadsheet((string) ($anggota->wilayah ?? '')),
+                $this->labelStatus((string) $anggota->status),
+                $anggota->tampil_di_situs ? 'Ya' : 'Tidak',
+            ];
+
+            $xml .= '<row r="'.$rowNum.'" ht="22" customHeight="1">';
+            foreach ($baris as $colIdx => $val) {
+                $cellRef = $cols[$colIdx].$rowNum;
+                $xml .= '<c r="'.$cellRef.'" s="'.$styleId.'" t="inlineStr"><is><t>'.$this->escapeXml($val).'</t></is></c>';
+            }
+            $xml .= '</row>';
+            $rowNum++;
+            $nomor++;
+        }
+
+        $xml .= '
+  </sheetData>
+</worksheet>';
+
+        return $xml;
+    }
+
+    protected function labelStatus(string $status): string
+    {
+        return match ($status) {
+            'aktif' => 'Aktif',
+            'nonaktif' => 'Nonaktif',
+            'wafat' => 'Wafat',
+            default => ucfirst($status),
+        };
+    }
+
+    protected function amanUntukSpreadsheet(string $nilai): string
+    {
+        if ($nilai !== '' && in_array($nilai[0], ['=', '+', '-', '@'], true)) {
+            return "'".$nilai;
+        }
+
+        return $nilai;
+    }
+
+    /**
      * Membuat templat impor Excel (.xlsx).
      */
     public function buatTemplatXlsx(): string

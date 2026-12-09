@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AktivitasAdminController;
 use App\Http\Controllers\Admin\AnggotaController;
 use App\Http\Controllers\Admin\AnggotaImporController;
 use App\Http\Controllers\Admin\BeritaController;
@@ -21,6 +22,7 @@ use App\Services\LayananBerkas;
 use App\Support\IzinPanel;
 use App\Support\WilayahAnggota;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -61,6 +63,8 @@ Route::middleware(['auth', 'panel.access'])->prefix('admin')->name('admin.')->gr
     Route::middleware('role_or_permission:'.$peranPengelolaAnggota)->group(function () {
         Route::get('anggota/unduh-templat', [AnggotaImporController::class, 'downloadTemplate'])->name('anggota.unduh-templat');
         Route::get('anggota/unduh-templat-csv', [AnggotaImporController::class, 'downloadCsvTemplate'])->name('anggota.unduh-templat-csv');
+        Route::get('anggota/ekspor', [AnggotaImporController::class, 'export'])->name('anggota.ekspor');
+        Route::get('anggota/ekspor-csv', [AnggotaImporController::class, 'exportCsv'])->name('anggota.ekspor-csv');
         Route::post('anggota/pratinjau-impor', [AnggotaImporController::class, 'previewImport'])->name('anggota.pratinjau-impor');
         Route::post('anggota/impor', [AnggotaImporController::class, 'import'])->name('anggota.impor');
         Route::delete('anggota/batch', [AnggotaController::class, 'destroyBatch'])->name('anggota.batch-destroy');
@@ -81,11 +85,12 @@ Route::middleware(['auth', 'panel.access'])->prefix('admin')->name('admin.')->gr
 
     // Pengaturan & Pengguna Panel (Admin)
     Route::middleware('permission:'.IzinPanel::KELOLA_PENGATURAN)->group(function () {
+        Route::get('aktivitas', [AktivitasAdminController::class, 'index'])->name('aktivitas.index');
         Route::get('pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
         Route::put('pengaturan/hero-beranda', [PengaturanController::class, 'updateHero'])->name('pengaturan.hero-beranda.update');
         Route::put('pengaturan/kontak', [PengaturanController::class, 'updateContact'])->name('pengaturan.kontak.update');
         Route::resource('pengguna', PenggunaPanelController::class)
-            ->only(['create', 'store'])
+            ->only(['create', 'store', 'update', 'destroy'])
             ->parameters(['pengguna' => 'user']);
         Route::patch('pengguna/{user}/status', [PenggunaPanelController::class, 'toggleActive'])->name('pengguna.status');
         Route::post('pengguna/{user}/reset-password', [PenggunaPanelController::class, 'resetPassword'])->name('pengguna.reset-password');
@@ -365,6 +370,13 @@ Route::get('/berita/{slug}', function (string $slug) {
             ->where('diterbitkan_pada', '<', $berita->diterbitkan_pada)
             ->orderByDesc('diterbitkan_pada')
             ->first(['judul', 'slug']),
+    ])->withViewData([
+        'meta' => [
+            'title' => $berita->judul.' — Paguyuban Purna Nindya',
+            'description' => Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) ($berita->ringkasan ?: $berita->isi)))), 160),
+            'image' => $berita->gambar ?: '/images/Pengukuhan.jpeg',
+            'type' => 'article',
+        ],
     ]);
 })->name('berita.show');
 
@@ -401,6 +413,13 @@ Route::get('/galeri/{slug}', function (string $slug) {
             ->orderByDesc('tanggal_album')
             ->limit(3)
             ->get(['id', 'judul', 'slug', 'tanggal_album', 'sampul']),
+    ])->withViewData([
+        'meta' => [
+            'title' => $album->judul.' — Galeri Paguyuban Purna Nindya',
+            'description' => Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) ($album->deskripsi ?: 'Album dokumentasi kegiatan Paguyuban Purna Nindya.')))), 160),
+            'image' => $album->sampul ?: ($album->fotos->first()?->nama_file ? LayananBerkas::url($album->fotos->first()->nama_file) : '/images/Pengukuhan.jpeg'),
+            'type' => 'article',
+        ],
     ]);
 })->name('galeri.show');
 

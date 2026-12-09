@@ -129,7 +129,7 @@ function sembunyikanGambarGagal(event) {
 <template>
     <main class="min-h-[600px] bg-[#eff6f1] py-9 max-md:py-6">
         <PageContainer>
-            <div class="mb-7 flex items-center justify-between gap-4 border-b border-[#dce8df] pb-5">
+            <div class="animate-enter-up enter-delay-1 mb-7 flex items-center justify-between gap-4 border-b border-[#dce8df] pb-5">
                 <p class="text-sm font-medium text-[#60736a]">
                     {{ beritaTersaring.length }} berita ditemukan
                 </p>
@@ -150,13 +150,13 @@ function sembunyikanGambarGagal(event) {
                 <section id="daftar-berita" aria-label="Daftar berita" class="min-w-0">
                     <Link
                         v-if="beritaUnggulan"
-                        class="group block overflow-hidden rounded-3xl border border-[#e1ebe4] bg-white p-0 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                        class="animate-enter-up enter-delay-2 group block overflow-hidden rounded-3xl border border-[#e1ebe4] bg-white p-0 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
                         :href="`/berita/${beritaUnggulan.slug}`"
                     >
                         <div class="relative h-[255px] overflow-hidden bg-[#28533e] max-md:h-[210px]">
                             <img
                                 v-if="beritaUnggulan.gambar"
-                                class="absolute inset-0 block h-full w-full object-cover"
+                                class="absolute inset-0 block h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                                 :src="beritaUnggulan.gambar"
                                 :alt="beritaUnggulan.judul"
                                 @error="sembunyikanGambarGagal"
@@ -223,11 +223,11 @@ function sembunyikanGambarGagal(event) {
                         <div class="h-4" />
                     </Link>
 
-                    <div v-if="beritaLainnya.length" class="mt-7 grid gap-5 sm:grid-cols-2">
+                    <div v-if="beritaLainnya.length" class="mt-7 grid gap-5 sm:grid-cols-2" data-aos="fade-up" data-aos-delay="100">
                         <Link
                             v-for="item in beritaLainnya"
                             :key="item.id"
-                            class="group block overflow-hidden rounded-2xl border border-[#e1ebe4] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                            class="group block overflow-hidden rounded-2xl border border-[#e1ebe4] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md"
                             :href="`/berita/${item.slug}`"
                         >
                             <div
@@ -236,7 +236,7 @@ function sembunyikanGambarGagal(event) {
                             >
                                 <img
                                     v-if="item.gambar"
-                                    class="absolute inset-0 block h-full w-full object-cover"
+                                    class="absolute inset-0 block h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                                     :src="item.gambar"
                                     :alt="item.judul"
                                     @error="sembunyikanGambarGagal"
@@ -314,7 +314,7 @@ function sembunyikanGambarGagal(event) {
                     </div>
                 </section>
 
-                <aside class="space-y-5" aria-label="Pencarian dan filter berita">
+                <aside class="animate-enter-up enter-delay-3 space-y-5" aria-label="Pencarian dan filter berita">
                     <section id="cari-berita" class="rounded-2xl border border-[#e1ebe4] bg-white p-5 shadow-sm">
                         <h2 class="font-bold text-[#1d2938]">Cari berita</h2>
                         <label class="mt-3 flex min-h-10 items-center gap-2 rounded-full bg-[#17231d] px-3 text-white">
@@ -415,7 +415,7 @@ function sembunyikanGambarGagal(event) {
                 </aside>
             </div>
 
-            <div class="mt-10 flex items-start gap-3 rounded-2xl border border-dashed border-[#b6d0bc] bg-[#e8f1e9] px-5 py-4 text-sm leading-relaxed text-[#61766a]">
+            <div class="mt-10 flex items-start gap-3 rounded-2xl border border-dashed border-[#b6d0bc] bg-[#e8f1e9] px-5 py-4 text-sm leading-relaxed text-[#61766a]" data-aos="fade-up">
                 <Info class="mt-0.5 h-4 w-4 shrink-0 text-[#e8891b]" aria-hidden="true" />
                 <p>
                     Berita diisi oleh sekretariat, bagian keanggotaan, dan koordinator wilayah.

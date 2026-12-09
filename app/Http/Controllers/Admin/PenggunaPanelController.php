@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Requests\Admin\PerbaruiPenggunaPanelRequest;
 use App\Http\Requests\Admin\SimpanPenggunaPanelRequest;
 use App\Models\AktivitasAdmin;
 use App\Models\User;
@@ -63,6 +64,72 @@ class PenggunaPanelController
                 'password' => $plainPassword,
             ],
         ]);
+    }
+
+    /**
+     * Update an existing panel user's profile and role.
+     */
+    public function update(PerbaruiPenggunaPanelRequest $request, User $user): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        abort_if(
+            $request->user()->is($user) && $validated['role'] !== User::ROLE_ADMIN,
+            422,
+            'Akun sendiri tidak dapat diturunkan dari peran Admin.',
+        );
+
+        if ($user->hasRole(User::ROLE_ADMIN) && $validated['role'] !== User::ROLE_ADMIN) {
+            abort_if(
+                $this->adalahAdminAktifTerakhir($user),
+                422,
+                'Minimal harus ada satu admin aktif.',
+            );
+        }
+
+        $user->forceFill([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'wilayah' => $validated['role'] === User::ROLE_KOORDINATOR_WILAYAH ? $validated['wilayah'] : null,
+        ])->save();
+
+        $user->syncRoles([$validated['role']]);
+
+        AktivitasAdmin::catat($request->user(), 'memperbarui pengguna panel', $user->name);
+
+        return back()->with('success', 'Data pengguna berhasil diperbarui.');
+    }
+
+    /**
+     * Delete a panel user.
+     */
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        abort_if($request->user()->is($user), 422, 'Akun sendiri tidak dapat dihapus.');
+
+        if ($user->hasRole(User::ROLE_ADMIN) && $user->is_active) {
+            abort_if(
+                $this->adalahAdminAktifTerakhir($user),
+                422,
+                'Minimal harus ada satu admin aktif.',
+            );
+        }
+
+        $nama = $user->name;
+        $this->invalidateSessions($user);
+        $user->delete();
+
+        AktivitasAdmin::catat($request->user(), 'menghapus pengguna panel', $nama);
+
+        return back()->with('success', 'Pengguna berhasil dihapus.');
+    }
+
+    private function adalahAdminAktifTerakhir(User $user): bool
+    {
+        return User::role(User::ROLE_ADMIN)
+            ->where('is_active', true)
+            ->whereKeyNot($user->id)
+            ->doesntExist();
     }
 
     public function toggleActive(Request $request, User $user): RedirectResponse

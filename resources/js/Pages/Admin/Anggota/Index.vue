@@ -142,6 +142,12 @@ function teleponTersamar(telepon) {
     return nomor.length > 7 ? `${nomor.slice(0, 4)}-••••-${nomor.slice(-4)}` : "—";
 }
 function labelStatus(status) { return status === "aktif" ? "Aktif" : status === "nonaktif" ? "Nonaktif" : "Wafat"; }
+
+const urlEksporExcel = computed(() => route("admin.anggota.ekspor", {
+    q: kataKunci.value || undefined,
+    wilayah: wilayahAktif.value || undefined,
+    status: statusAktif.value === "semua" ? undefined : statusAktif.value,
+}));
 </script>
 
 <template>
@@ -156,6 +162,7 @@ function labelStatus(status) { return status === "aktif" ? "Aktif" : status === 
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" class="inline-flex h-11 items-center gap-2 rounded-xl border border-[#dbe5de] bg-white px-4 text-sm font-semibold text-[#456453] transition hover:bg-[#f3f7f4]" @click="ubahModePilih"><UsersRound class="h-4 w-4" />{{ modePilih ? 'Selesai memilih' : 'Pilih anggota' }}</button>
+                    <a :href="urlEksporExcel" class="inline-flex h-11 items-center gap-2 rounded-xl border border-[#dbe5de] bg-white px-4 text-sm font-semibold text-[#456453] transition hover:bg-[#f3f7f4]"><FileSpreadsheet class="h-4 w-4" />Ekspor Excel</a>
                     <button type="button" class="inline-flex h-11 items-center gap-2 rounded-xl border border-[#dbe5de] bg-white px-4 text-sm font-semibold text-[#456453] transition hover:bg-[#f3f7f4]" @click="tampilan = 'impor'"><Download class="h-4 w-4" />Impor data</button>
                     <button type="button" class="inline-flex h-11 items-center gap-2 rounded-xl bg-[#ed941e] px-4 text-sm font-bold text-[#33220b] shadow-sm transition hover:bg-[#df8613]" @click="bukaTambah"><Plus class="h-4 w-4" />Tambah anggota</button>
                 </div>
