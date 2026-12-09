@@ -1,58 +1,142 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Portal Paguyuban Purna Nindya Karya
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website resmi dan ruang pengelola (panel admin) untuk **Paguyuban Purna Bakti PT Nindya Karya**. Dibangun menggunakan **Laravel 13**, **Inertia.js**, **Vue 3**, **Tailwind CSS v3**, **Spatie Laravel Permission**, dan **PostgreSQL**.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Portal Publik
+- **Beranda**: Hero dinamis (dapat diubah dari panel admin), sorotan berita terbaru, program kerja, dan sebaran anggota per wilayah.
+- **Tentang Kami**: Profil paguyuban, filosofi, program kerja, struktur organisasi (inti, tim eksekutif, koordinator wilayah, bidang, dewan), dan informasi keanggotaan.
+- **Berita & Detail Berita**: Daftar berita dengan filter kategori/wilayah/pencarian, halaman detail lengkap dengan meta Open Graph untuk pratinjau WhatsApp/media sosial.
+- **Galeri & Detail Album**: Dokumentasi foto kegiatan per tahun dan kategori.
+- **Informasi & Unduhan Dokumen**: Pusat unduhan dokumen organisasi yang dapat dicari dan difilter per kategori.
+- **Direktori Anggota Publik**: Daftar anggota aktif yang ditandai tampil di situs.
+- **Kontak & Pencarian Global**: Tautan cepat WhatsApp sekretariat per keperluan, informasi telepon/alamat/jam layanan, serta pencarian lintas konten (`/cari`).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Ruang Pengelola (`/admin`)
+- **Beranda Admin**: Ringkasan jumlah konten & anggota, tabel berita terbaru, dan log aktivitas terakhir.
+- **Kelola Konten**: CRUD Berita (termasuk hapus massal), CRUD Galeri (multi-foto, pilih sampul, hapus foto), dan CRUD Dokumen (atur visibilitas publik & hapus massal).
+- **Kelola Organisasi**: CRUD Anggota (impor Excel/CSV dengan pratinjau, ekspor Excel/CSV terfilter, unduh templat, hapus massal, toggle tampil di situs) serta CRUD Pengurus.
+- **Pengaturan Panel**: Ubah Hero Beranda, informasi Kontak Situs (email, telepon, WhatsApp, jam layanan, alamat), dan manajemen pengguna panel (tambah, ubah, aktif/nonaktif, reset sandi sementara, hapus).
+- **Pengaturan Akun & Keamanan**: Ganti kata sandi pribadi, wajib ganti kata sandi saat login pertama, rate limiting login, dan halaman riwayat aktivitas lengkap (`/admin/aktivitas`).
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Peran & Hak Akses
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Hak akses dikelola melalui `spatie/laravel-permission`:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Peran | Cakupan Akses |
+| :--- | :--- |
+| **Admin** (`admin`) | Akses penuh ke seluruh fitur, pengaturan situs, manajemen pengguna panel, dan riwayat aktivitas. |
+| **Pengelola** (`pengelola`) | Mengelola konten publik: Berita, Galeri, dan Dokumen. |
+| **Koordinator Wilayah** (`koordinator_wilayah`) | Mengelola, mengimpor, dan mengekspor data Anggota khusus pada satu wilayah penugasan. |
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Prasyarat Sistem
 
-```bash
-composer require laravel/boost --dev
+- **PHP** `>= 8.3` dengan ekstensi: `pdo_pgsql`, `gd` (dukungan WebP), `zip`, `mbstring`, `openssl`, `fileinfo`
+- **Database**: PostgreSQL `>= 14`
+- **Composer** `>= 2.x`
+- **Node.js** `>= 20.x` & **npm**
 
-php artisan boost:install
-```
+---
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Instalasi Lokal
 
-## Contributing
+1. **Salin repositori & pasang dependensi**
+   ```bash
+   composer install
+   npm install
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+2. **Konfigurasi environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan koneksi PostgreSQL pada `.env`:
+   ```env
+   APP_NAME="Paguyuban Purna Nindya"
+   APP_LOCALE=id
+   DB_CONNECTION=pgsql
+   DB_HOST=127.0.0.1
+   DB_PORT=5432
+   DB_DATABASE=purna_nk
+   DB_USERNAME=postgres
+   DB_PASSWORD=
+   ```
 
-## Code of Conduct
+3. **Migrasi, seeding awal, dan symlink penyimpanan**
+   ```bash
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+   > `DatabaseSeeder` menjalankan `ProduksiSeeder` (peran & izin Spatie serta pengaturan situs awal).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+4. **Buat akun Admin pertama**
+   ```bash
+   php artisan admin:buat-akun-pertama
+   ```
+   Ikuti petunjuk interaktif di terminal (kata sandi minimal 12 karakter).
 
-## Security Vulnerabilities
+5. **Jalankan server pengembangan**
+   ```bash
+   npm run dev
+   php artisan serve
+   ```
+   Atau untuk build aset produksi:
+   ```bash
+   npm run build
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Panduan Deploy Produksi
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. Pastikan `.env` produksi menggunakan pengaturan aman:
+   ```env
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://domain-anda.or.id
+   SESSION_SECURE_COOKIE=true
+   ```
+2. Pasang dependensi dan build aset:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   npm ci
+   npm run build
+   ```
+3. Pastikan file `public/hot` **tidak** ada di server produksi.
+4. Jalankan migrasi, seeder dasar, symlink storage, dan optimasi cache:
+   ```bash
+   php artisan migrate --force
+   php artisan db:seed --force
+   php artisan storage:link
+   php artisan optimize
+   ```
+5. Buat akun admin awal (jika database masih kosong):
+   ```bash
+   php artisan admin:buat-akun-pertama
+   ```
+6. Masuk ke `/login`, lalu lengkapi data **Hero Beranda** dan **Kontak Situs** melalui menu **Pengaturan**.
+
+---
+
+## Pengujian & Kualitas Kode
+
+- **Menjalankan seluruh pengujian otomatis (PHPUnit)**:
+  ```bash
+  php artisan test
+  ```
+- **Memformat kode PHP (Laravel Pint)**:
+  ```bash
+  vendor/bin/pint
+  ```
+- **Audit keamanan paket PHP**:
+  ```bash
+  composer audit
+  ```
