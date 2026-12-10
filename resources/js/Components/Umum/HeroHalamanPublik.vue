@@ -32,9 +32,9 @@ defineProps({
         class="relative isolate min-h-[386px] overflow-hidden bg-[#173f30] pb-12 text-white max-md:min-h-[340px] max-md:pb-10"
         :class="compact ? 'pt-[152px] max-md:pt-[132px]' : 'pt-32 max-md:pt-28'"
     >
-        <div class="absolute inset-y-0 right-0 -z-10 hidden w-[58%] overflow-hidden lg:block" aria-hidden="true">
+        <div class="absolute inset-0 -z-10 overflow-hidden lg:left-auto lg:right-0 lg:w-[58%]" aria-hidden="true">
             <img
-                class="absolute inset-y-0 left-0 h-full w-[55%] object-cover object-center opacity-70"
+                class="absolute inset-y-0 left-0 h-full w-[55%] object-cover object-center opacity-40 sm:opacity-50 lg:opacity-70"
                 style="mask-image: linear-gradient(to right, transparent 0%, black 25%, black 60%, transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 25%, black 60%, transparent 100%)"
                 src="/images/Gedung_lama.jpg"
                 alt=""
@@ -42,22 +42,19 @@ defineProps({
                 decoding="async"
             />
             <img
-                class="absolute inset-y-0 right-0 h-full w-[55%] object-cover object-center opacity-70"
+                class="absolute inset-y-0 right-0 h-full w-[55%] object-cover object-center opacity-40 sm:opacity-50 lg:opacity-70"
                 style="mask-image: linear-gradient(to left, transparent 0%, black 25%, black 60%, transparent 100%); -webkit-mask-image: linear-gradient(to left, transparent 0%, black 25%, black 60%, transparent 100%)"
                 src="/images/Gedung_baru.jpg"
                 alt=""
                 loading="lazy"
                 decoding="async"
             />
-            <div class="absolute inset-0 bg-[linear-gradient(90deg,#173b2c_0%,rgba(23,59,44,.72)_25%,rgba(23,59,44,.2)_100%)]" />
+            <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,59,44,.72)_0%,rgba(23,59,44,.52)_55%,rgba(23,59,44,.78)_100%)] lg:bg-[linear-gradient(90deg,#173b2c_0%,rgba(23,59,44,.72)_25%,rgba(23,59,44,.2)_100%)]" />
             <div class="absolute inset-x-0 top-0 h-[35%] bg-[linear-gradient(to_bottom,rgba(23,59,44,.45)_0%,transparent_100%)]" />
             <div class="absolute inset-x-0 bottom-0 h-[25%] bg-[linear-gradient(to_top,rgba(23,59,44,.45)_0%,transparent_100%)]" />
         </div>
         <div
             class="absolute inset-0 -z-20 bg-[linear-gradient(115deg,#173b2c_0%,#173b2c_58%,#214a37_58%,#214a37_100%)]"
-        />
-        <span
-            class="absolute bottom-0 left-0 h-20 w-20 bg-[#f28a25] [clip-path:polygon(0_0,0_100%,100%_100%)]"
         />
 
         <PageContainer wide>

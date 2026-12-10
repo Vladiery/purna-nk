@@ -1,4 +1,5 @@
 <script setup>
+import { Link } from "@inertiajs/vue3";
 import { Clock3, Mail } from "@lucide/vue";
 import PageContainer from "@/Components/PageContainer.vue";
 import { useSiteSettings } from "@/composables/useSiteSettings";
@@ -9,41 +10,37 @@ const { email, jamLayanan, tautanEmail } = useSiteSettings();
 <template>
     <footer
         id="kontak"
-        class="bg-brand-footer py-6 text-white"
+        class="border-t-2 border-[#ed9425] bg-[#133e2d] py-6 text-white"
     >
         <PageContainer
-            class="flex min-h-[47px] w-[min(1180px,calc(100%-60px))] items-center justify-between gap-8 max-md:w-[calc(100%-36px)] max-md:flex-col max-md:items-start max-md:gap-6"
+            class="flex flex-wrap items-center justify-between gap-6 max-md:flex-col max-md:items-start"
         >
-            <div class="flex items-center gap-3">
-                <span class="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-1">
-                    <img class="h-full w-full object-contain" src="/images/Purna%20Nindya%20Connection%20Logo.webp" alt="Logo Purna Nindya" />
+            <Link href="/" class="flex items-center gap-3 transition hover:opacity-90">
+                <span class="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-[#ed9425] bg-[#fffdf8] p-1">
+                    <img
+                        class="h-full w-full object-contain"
+                        src="/images/Purna%20Nindya%20Connection%20Logo.webp"
+                        alt="Logo Purna Nindya"
+                    />
                 </span>
                 <div>
-                    <b class="block text-sm leading-tight">Purna Nindya</b>
-                    <span class="mt-1 block text-[10px] text-brand-sage-text"
-                        >Paguyuban Purnakarya PT Nindya Karya</span
-                    >
+                    <b class="block font-heading text-base font-bold leading-tight text-white">Purna Nindya</b>
+                    <span class="mt-0.5 block text-xs text-[#b5d0c1]">
+                        Paguyuban Purna Bakti PT Nindya Karya
+                    </span>
                 </div>
-            </div>
+            </Link>
 
-            <div
-                class="flex items-center gap-5 text-[10px] text-brand-sage-text max-sm:flex-col max-sm:items-start max-sm:gap-3"
-            >
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs text-[#cfe3d8]">
                 <a
                     class="inline-flex items-center gap-2 transition hover:text-white"
                     :href="tautanEmail"
                 >
-                    <Mail
-                        class="h-3.5 w-3.5 text-brand-teal"
-                        aria-hidden="true"
-                    />
+                    <Mail class="h-4 w-4 text-[#ed9425]" aria-hidden="true" />
                     <span>{{ email }}</span>
                 </a>
                 <span class="inline-flex items-center gap-2">
-                    <Clock3
-                        class="h-3.5 w-3.5 text-brand-teal"
-                        aria-hidden="true"
-                    />
+                    <Clock3 class="h-4 w-4 text-[#ed9425]" aria-hidden="true" />
                     <span>{{ jamLayanan }}</span>
                 </span>
             </div>
