@@ -30,3 +30,12 @@ Homestead.yaml
 Thumbs.db
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# AI agent & local dev tool configs
+/.agents/
+/.claude/
+/.mcp.json
+/AGENTS.md
+/CLAUDE.md
+/boost.json
+/skills-lock.json
